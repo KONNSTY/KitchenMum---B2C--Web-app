@@ -8,6 +8,8 @@ import type { Recipe, RecipeDraft } from "@/lib/types";
 type RecipeContextValue = {
   recipes: Recipe[];
   ready: boolean;
+  loadFailed: boolean;
+  retryLoad: () => void;
   addRecipe: (draft: RecipeDraft) => Promise<Recipe>;
   updateRecipe: (recipe: Recipe) => Promise<void>;
   deleteRecipe: (id: string) => Promise<void>;
@@ -28,23 +30,31 @@ function toApi(recipe: Recipe | RecipeDraft) {
 export function RecipeProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const { user, loading: authLoading } = useAuth();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [ready, setReady] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ user: NonNullable<typeof user>; attempt: number; failed: boolean }>();
+  const canLoad = !authLoading && !!user?.emailVerified;
+  const current = result?.user === user && result?.attempt === attempt ? result : undefined;
+  const ready = !authLoading && (!canLoad || !!current);
+  const loadFailed = canLoad && current?.failed === true;
+  const retryLoad = useCallback(() => setAttempt((value) => value + 1), []);
+
   useEffect(() => {
     let cancelled = false;
-    if (authLoading) return;
-    if (!user || !user.emailVerified) {
+    if (!authLoading && (!user || !user.emailVerified)) {
       queueMicrotask(() => {
-        if (!cancelled) { setRecipes([]); setReady(true); }
+        if (!cancelled) { setRecipes([]); setResult(undefined); }
       });
-      return;
+    } else if (!authLoading && user) {
+      apiRequest<Recipe[]>(user, "v1/recipes")
+        .then((rows) => {
+          if (!cancelled) { setRecipes(rows); setResult({ user, attempt, failed: false }); }
+        })
+        .catch(() => {
+          if (!cancelled) { setRecipes([]); setResult({ user, attempt, failed: true }); }
+        });
     }
-    queueMicrotask(() => { if (!cancelled) setReady(false); });
-    apiRequest<Recipe[]>(user, "v1/recipes")
-      .then((rows) => { if (!cancelled) setRecipes(rows); })
-      .catch(() => { if (!cancelled) setRecipes([]); })
-      .finally(() => { if (!cancelled) setReady(true); });
     return () => { cancelled = true; };
-  }, [user, authLoading]);
+  }, [user, authLoading, attempt]);
 
   const addRecipe = useCallback(async (draft: RecipeDraft) => {
     if (!user) throw new Error("Bitte melde dich an.");
@@ -70,7 +80,7 @@ export function RecipeProvider({ children }: Readonly<{ children: React.ReactNod
     const saved = await apiRequest<Recipe>(user, `v1/recipes/${id}/favorite`, { method: "PATCH" });
     setRecipes((current) => current.map((item) => item.id === saved.id ? saved : item));
   }, [user]);
-  const value = useMemo(() => ({ recipes, ready, addRecipe, updateRecipe, deleteRecipe, clearRecipes, toggleFavorite }), [recipes, ready, addRecipe, updateRecipe, deleteRecipe, clearRecipes, toggleFavorite]);
+  const value = useMemo(() => ({ recipes, ready, loadFailed, retryLoad, addRecipe, updateRecipe, deleteRecipe, clearRecipes, toggleFavorite }), [recipes, ready, loadFailed, retryLoad, addRecipe, updateRecipe, deleteRecipe, clearRecipes, toggleFavorite]);
   return <RecipeContext.Provider value={value}>{children}</RecipeContext.Provider>;
 }
 
