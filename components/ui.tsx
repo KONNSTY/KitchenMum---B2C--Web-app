@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import { useEffect, useState } from "react";
 import { Check, Clock3, Flame, Heart, Users, Utensils } from "lucide-react";
 import Image from "next/image";
@@ -38,12 +39,13 @@ export function RecipeCard({
   recipe: Recipe;
   priority?: boolean;
 }) {
+  const { t } = useLanguage();
   const { toggleFavorite } = useRecipes();
   return (
     <article className="recipe-card">
       <Link
         href={`/app/recipes/${recipe.id}`}
-        aria-label={`${recipe.title} öffnen`}
+        aria-label={`${recipe.title} ${t("öffnen")}`}
       >
         <div className="recipe-image-wrap">
           <Image
@@ -54,7 +56,7 @@ export function RecipeCard({
             sizes="(max-width:560px) 100vw, (max-width:1180px) 50vw, 33vw"
             className="recipe-image"
           />
-          <span className="recipe-badge">{recipe.category}</span>
+          <span className="recipe-badge">{t(recipe.category)}</span>
         </div>
       </Link>
       <div className="recipe-actions">
@@ -62,16 +64,16 @@ export function RecipeCard({
           className="icon-button"
           aria-label={
             recipe.favorite
-              ? "Aus Favoriten entfernen"
-              : "Zu Favoriten hinzufügen"
+              ? t("Aus Favoriten entfernen")
+              : t("Zu Favoriten hinzufügen")
           }
           onClick={() => {
             void toggleFavorite(recipe.id);
             window.dispatchEvent(
               new CustomEvent("kitchenmum-toast", {
                 detail: recipe.favorite
-                  ? "Aus deinen Favoriten entfernt."
-                  : "In deinen Favoriten gespeichert.",
+                  ? t("Aus deinen Favoriten entfernt.")
+                  : t("In deinen Favoriten gespeichert."),
               }),
             );
           }}
@@ -91,7 +93,7 @@ export function RecipeCard({
         <div className="recipe-meta">
           <span>
             <Clock3 size={14} />
-            {recipe.prepMinutes ?? "–"} Min.
+            {recipe.prepMinutes ?? "–"} {t("Min.")}
           </span>
           {recipe.temperature ? (
             <span>
@@ -120,14 +122,15 @@ export function RecipeGrid({
   emptyTitle?: string;
   emptyText?: string;
 }) {
+  const { t } = useLanguage();
   if (!recipes.length)
     return (
       <div className="empty-state">
         <Utensils size={26} />
-        <h3>{emptyTitle}</h3>
-        <p>{emptyText}</p>
+        <h3>{t(emptyTitle)}</h3>
+        <p>{t(emptyText)}</p>
         <Link href="/app/import" className="btn-primary mt-2">
-          Rezept hinzufügen
+          {t("Rezept hinzufügen")}
         </Link>
       </div>
     );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -8,6 +9,7 @@ import { useRecipes } from "@/lib/contexts/recipe-context";
 import type { RecipeDraft } from "@/lib/types";
 
 export default function EditRecipePage() {
+  const { t } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { recipes, updateRecipe } = useRecipes();
@@ -16,9 +18,9 @@ export default function EditRecipePage() {
     return (
       <div className="page-content">
         <div className="empty-state">
-          <h3>Rezept nicht gefunden</h3>
+          <h3>{t("Rezept nicht gefunden")}</h3>
           <Link href="/app/recipes" className="btn-primary">
-            Zur Rezeptsammlung
+            {t("Zur Rezeptsammlung")}
           </Link>
         </div>
       </div>
@@ -41,23 +43,23 @@ export default function EditRecipePage() {
     <div className="page-content">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">Dein Rezept, deine Version</span>
-          <h1>Rezept bearbeiten</h1>
-          <p>Änderungen sind sofort in deiner Sammlung gespeichert.</p>
+          <span className="eyebrow">{t("Dein Rezept, deine Version")}</span>
+          <h1>{t("Rezept bearbeiten")}</h1>
+          <p>{t("Änderungen sind sofort in deiner Sammlung gespeichert.")}</p>
         </div>
         <Link href={`/app/recipes/${id}`} className="btn-secondary">
-          <ArrowLeft size={15} /> Zurück zum Rezept
+          <ArrowLeft size={15} /> {t("Zurück zum Rezept")}
         </Link>
       </div>
       <RecipeEditor
         initial={initial}
-        saveLabel="Änderungen speichern"
+        saveLabel={t("Änderungen speichern")}
         onSave={async (draft) => {
           await updateRecipe({ ...recipe, ...draft });
           router.push(`/app/recipes/${id}`);
           window.dispatchEvent(
             new CustomEvent("kitchenmum-toast", {
-              detail: "Änderungen gespeichert.",
+              detail: t("Änderungen gespeichert."),
             }),
           );
         }}

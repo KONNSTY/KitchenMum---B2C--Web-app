@@ -1,4 +1,4 @@
 import { AuthForm } from "@/components/auth-form";
-export default function SignupPage() {
-  return <AuthForm mode="signup" />;
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  return <AuthForm mode="signup" next={(await searchParams).next} />;
 }

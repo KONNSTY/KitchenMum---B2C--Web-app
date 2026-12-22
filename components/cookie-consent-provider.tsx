@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import {
   createContext,
   useCallback,
@@ -121,6 +122,7 @@ export function CookieSettingsButton({
 }
 
 function CookieConsentExperience() {
+  const { t } = useLanguage();
   const { consent, ready, settingsOpen } = useCookieConsent();
   return (
     <>
@@ -128,7 +130,7 @@ function CookieConsentExperience() {
       {settingsOpen && <CookieSettingsDialog consent={consent} />}
       {ready && consent && (
         <CookieSettingsButton className="cookie-settings-float">
-          <Settings2 size={15} /> <span>Datenschutz-Einstellungen</span>
+          <Settings2 size={15} /> <span>{t("Datenschutz-Einstellungen")}</span>
         </CookieSettingsButton>
       )}
     </>
@@ -136,20 +138,19 @@ function CookieConsentExperience() {
 }
 
 function CookieConsentBanner() {
+  const { t } = useLanguage();
   const { openSettings, saveConsent } = useCookieConsent();
   return (
-    <section className="cookie-banner" aria-label="Cookie- und Datenschutzhinweis">
+    <section className="cookie-banner" aria-label={t("Cookie- und Datenschutzhinweis")}>
       <div className="cookie-banner-copy">
         <span className="cookie-banner-icon" aria-hidden="true">
           <Cookie size={19} />
         </span>
         <div>
-          <p className="cookie-eyebrow">Deine Entscheidung</p>
-          <h2>Deine Küche, deine Einstellungen.</h2>
+          <p className="cookie-eyebrow">{t("Deine Entscheidung")}</p>
+          <h2>{t("Deine Küche, deine Einstellungen.")}</h2>
           <p>
-            Diese Vorschau speichert Rezepte und Demo-Kontodaten nur in diesem
-            Browser. Statistik- und Marketingdienste sind nicht verbunden; deine
-            Auswahl aktiviert derzeit keine Drittanbieter.
+            {t("Angemeldete Konten und Rezepte werden sicher über Firebase und die KitchenMum-Datenbank gespeichert. Sprachwahl und Datenschutzeinstellungen werden im Browser gespeichert. Statistik- und Marketingdienste sind derzeit nicht verbunden.")}
           </p>
         </div>
       </div>
@@ -165,7 +166,7 @@ function CookieConsentBanner() {
             })
           }
         >
-          Nur notwendige
+          {t("Nur notwendige")}
         </button>
         <button
           type="button"
@@ -178,14 +179,14 @@ function CookieConsentBanner() {
             })
           }
         >
-          Alle akzeptieren
+          {t("Alle akzeptieren")}
         </button>
         <button
           type="button"
           className="cookie-preferences-link"
           onClick={openSettings}
         >
-          Einstellungen
+          {t("Einstellungen")}
         </button>
       </div>
     </section>
@@ -195,6 +196,7 @@ function CookieConsentBanner() {
 function CookieSettingsDialog({
   consent,
 }: Readonly<{ consent: CookieConsent | null }>) {
+  const { t } = useLanguage();
   const { closeSettings, saveConsent } = useCookieConsent();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [statistics, setStatistics] = useState(consent?.statistics ?? false);
@@ -232,47 +234,43 @@ function CookieSettingsDialog({
             <Cookie size={20} />
           </span>
           <div>
-            <p className="cookie-eyebrow">KitchenMum Datenschutz</p>
-            <h2 id="cookie-dialog-title">Einstellungen verwalten</h2>
+            <p className="cookie-eyebrow">{t("KitchenMum Datenschutz")}</p>
+            <h2 id="cookie-dialog-title">{t("Einstellungen verwalten")}</h2>
           </div>
           <button
             type="button"
             className="icon-button cookie-dialog-close"
             onClick={closeSettings}
-            aria-label="Einstellungen schließen"
+            aria-label={t("Einstellungen schließen")}
           >
             <X size={17} />
           </button>
         </div>
         <p className="cookie-dialog-intro">
-          Die Auswahl wird lokal in deinem Browser gespeichert. Optionale
-          Statistik- und Marketingdienste sind in dieser Vorschau noch nicht
-          angebunden und werden durch eine Auswahl nicht aktiviert.
+          {t("Die Auswahl wird lokal in deinem Browser gespeichert. Optionale Statistik- und Marketingdienste sind in dieser Vorschau noch nicht angebunden und werden durch eine Auswahl nicht aktiviert.")}
         </p>
         <div className="consent-category consent-category-required">
           <div>
-            <h3>Notwendige Speicherung</h3>
+            <h3>{t("Notwendige Speicherung")}</h3>
             <p>
-              Hält deine Demo-Rezepte, dein Demo-Profil und diese Auswahl im
-              Browser verfügbar. Sie lässt sich für die Funktion der Vorschau
-              nicht ausschalten.
+              {t("Ermöglicht Anmeldung und Kontofunktionen über Firebase sowie die Speicherung deiner Rezepte in der KitchenMum-Datenbank. Diese Auswahl wird lokal im Browser gemerkt und ist für den Betrieb erforderlich.")}
             </p>
           </div>
           <span className="consent-required-state">
-            <Check size={15} /> Immer aktiv
+            <Check size={15} /> {t("Immer aktiv")}
           </span>
         </div>
         <ConsentToggle
           id="consent-statistics"
-          title="Statistik"
-          description="Hilft später zu verstehen, welche Funktionen nützlich sind. Derzeit kein Statistikdienst aktiv."
+          title={t("Statistik")}
+          description={t("Hilft später zu verstehen, welche Funktionen nützlich sind. Derzeit kein Statistikdienst aktiv.")}
           checked={statistics}
           onChange={setStatistics}
         />
         <ConsentToggle
           id="consent-marketing"
-          title="Marketing"
-          description="Würde später optionale Marketing- oder Personalisierungsdienste erlauben. Derzeit kein solcher Dienst aktiv."
+          title={t("Marketing")}
+          description={t("Würde später optionale Marketing- oder Personalisierungsdienste erlauben. Derzeit kein solcher Dienst aktiv.")}
           checked={marketing}
           onChange={setMarketing}
         />
@@ -288,15 +286,14 @@ function CookieSettingsDialog({
               })
             }
           >
-            Nur notwendige
+            {t("Nur notwendige")}
           </button>
           <button type="submit" className="btn-primary">
-            Auswahl speichern
+            {t("Auswahl speichern")}
           </button>
         </div>
         <p className="cookie-dialog-footnote">
-          Du kannst deine Auswahl jederzeit über „Datenschutz-Einstellungen“
-          ändern. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.
+          {t("Du kannst deine Auswahl jederzeit über „Datenschutz-Einstellungen“ ändern. Mehr dazu in der")} <a href="/datenschutz">{t("Datenschutzerklärung")}</a>.
         </p>
       </form>
     </dialog>
@@ -316,6 +313,7 @@ function ConsentToggle({
   checked: boolean;
   onChange: (value: boolean) => void;
 }>) {
+  const { t } = useLanguage();
   return (
     <div className="consent-category">
       <div>
@@ -329,7 +327,7 @@ function ConsentToggle({
         role="switch"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        aria-label={`${title} ${checked ? "aktiv" : "inaktiv"}`}
+        aria-label={`${title} ${checked ? t("aktiv") : t("inaktiv")}`}
       />
     </div>
   );

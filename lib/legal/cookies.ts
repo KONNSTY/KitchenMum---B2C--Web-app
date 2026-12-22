@@ -6,12 +6,16 @@ export const cookieSections: LegalSection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "KitchenMum setzt derzeit keine Werbe-, Tracking- oder Analyse-Cookies. Die App speichert deine Anmeldung lokal im Browser über Firebase Authentication und deine Rezeptdaten serverseitig in deinem Konto. Die Cookie-Auswahl wird im lokalen Browserspeicher gespeichert.",
+        text: "KitchenMum setzt derzeit keine Werbe-, Tracking- oder Analyse-Cookies. Die App speichert deine Anmeldung lokal im Browser über Firebase Authentication und deine Rezeptdaten serverseitig in deinem Konto. Die Cookie-Auswahl wird im lokalen Browserspeicher gespeichert. Bei einem Sprachwechsel speichert das Cookie km-language die gewählte Sprache für ein Jahr.",
       },
       {
         type: "paragraph",
         text: "Die Auswahl im Einstellungsdialog wird lokal gespeichert. Statistik und Marketing aktivieren derzeit keinen Dienst und lösen keine Datenübermittlung an Dritte aus.",
       },
+      ...(process.env.NEXT_PUBLIC_KITCHENMUM_CLOSED_PILOT === "true" ? [{
+        type: "paragraph" as const,
+        text: "Nach Eingabe des E-Mail-Anmeldecodes speichert KitchenMum die bestätigte Sitzung im technisch notwendigen Cookie „__Host-kitchenmum-pilot“. Es läuft spätestens nach acht Stunden ab und wird bei der Abmeldung entfernt.",
+      }] : []),
     ],
   },
   {

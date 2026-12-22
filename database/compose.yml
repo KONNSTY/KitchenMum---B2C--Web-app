@@ -9,10 +9,17 @@ services:
       POSTGRES_USER: km_db_admin
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in database/.env}
       KM_APP_PASSWORD: ${KM_APP_PASSWORD:?Set KM_APP_PASSWORD in database/.env}
+      KM_WORKER_PASSWORD: ${KM_WORKER_PASSWORD:?Set KM_WORKER_PASSWORD in database/.env}
+      KM_BILLING_WORKER_PASSWORD: ${KM_BILLING_WORKER_PASSWORD:?Set KM_BILLING_WORKER_PASSWORD in database/.env}
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
       - kitchenmum_postgres_data:/var/lib/postgresql/data
       - ./init:/docker-entrypoint-initdb.d:ro
+      - ./migrations/008_mail_outbox.sql:/docker-entrypoint-initdb.d/02-mail-outbox.sql:ro
+      - ./migrations/009_mail_worker_role.sql:/docker-entrypoint-initdb.d/03-mail-worker-role.sql:ro
+      - ./migrations/010_billing_reconciliation.sql:/docker-entrypoint-initdb.d/04-billing-reconciliation.sql:ro
+      - ./migrations/011_persistent_rate_limits.sql:/docker-entrypoint-initdb.d/05-persistent-rate-limits.sql:ro
+      - ./migrations/012_pilot_email_sessions.sql:/docker-entrypoint-initdb.d/06-pilot-email-sessions.sql:ro
     networks:
       - kitchenmum_data
     healthcheck:

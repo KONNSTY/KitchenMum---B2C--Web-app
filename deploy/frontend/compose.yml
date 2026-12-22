@@ -1,0 +1,43 @@
+services:
+  frontend:
+    build:
+      context: ../..
+      dockerfile: deploy/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:?required}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:?required}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:?required}
+        NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:?required}
+        NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID:?required}
+        NEXT_PUBLIC_FIREBASE_TOTP_ENABLED: ${NEXT_PUBLIC_FIREBASE_TOTP_ENABLED:-false}
+        NEXT_PUBLIC_BILLING_CHECKOUT_ENABLED: ${NEXT_PUBLIC_BILLING_CHECKOUT_ENABLED:-false}
+        NEXT_PUBLIC_KITCHENMUM_CLOSED_PILOT: ${NEXT_PUBLIC_KITCHENMUM_CLOSED_PILOT:-false}
+        NEXT_PUBLIC_KITCHENMUM_PUBLIC_SIGNUP: ${NEXT_PUBLIC_KITCHENMUM_PUBLIC_SIGNUP:-false}
+        NEXT_PUBLIC_KITCHENMUM_PILOT_AI_ENABLED: ${NEXT_PUBLIC_KITCHENMUM_PILOT_AI_ENABLED:-false}
+    environment:
+      KITCHENMUM_API_URL: ${KITCHENMUM_API_URL:?required}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    ports:
+      - "127.0.0.1:${KITCHENMUM_FRONTEND_PORT:-3002}:3000"
+    networks:
+      - default
+      - kitchenmum_api
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+networks:
+  kitchenmum_api:
+    external: true
+    name: ${KITCHENMUM_API_NETWORK:-api_kitchenmum_api_outbound}

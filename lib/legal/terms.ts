@@ -1,4 +1,8 @@
+import { FREE_CREDIT_NOTICE, IMPORT_RULES, PLUS_CREDIT_NOTICE } from "@/lib/billing";
 import type { LegalSection } from "@/lib/legal/content-types";
+
+const pilotAi = process.env.NEXT_PUBLIC_KITCHENMUM_CLOSED_PILOT === "true"
+  && process.env.NEXT_PUBLIC_KITCHENMUM_PILOT_AI_ENABLED === "true";
 
 export const termsSections: LegalSection[] = [
   {
@@ -7,7 +11,7 @@ export const termsSections: LegalSection[] = [
       {
         type: "notice",
         title: "Noch kein verbindliches Abo-Angebot",
-        text: "KitchenMum ist derzeit ein Prototyp. Die Plus-Preise in der App sind unverbindliche UI-Beispiele. Checkout, Stripe-Kundenportal und kostenpflichtige Verträge sind nicht aktiv. Diese Entwurfsfassung begründet keine Zahlungspflicht und muss vor einem Verkaufsstart an die tatsächlich angebotenen Leistungen angepasst und geprüft werden.",
+        text: "KitchenMum ist derzeit ein Prototyp. Die Plus-Preise sind noch kein buchbares Angebot. Checkout und Stripe-Kundenportal sind technisch vorbereitet, aber bis zur vollständigen Anbieter-, Produkt-, Webhook- und Rechtsprüfung gesperrt. Diese Entwurfsfassung begründet keine Zahlungspflicht und muss vor dem Verkaufsstart geprüft werden.",
       },
     ],
   },
@@ -16,7 +20,7 @@ export const termsSections: LegalSection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Diese Bedingungen sind für die spätere Nutzung von KitchenMum vorgesehen. Vertragspartner wäre Paul Konstantin Regler, Einzelunternehmer, handelnd unter Regler Productions (Polymath Productions), Kittenfeldstraße 2a, 91795 Dollnstein, Deutschland. Kontakt: info@reglerproductions.com.",
+        text: "Diese Bedingungen sind für die spätere Nutzung von KitchenMum vorgesehen. Vertragspartner wäre Paul Konstantin Regler, Kittenfeldstraße 2a, 91795 Dollnstein, Deutschland. Kontakt: info@reglerproductions.com.",
       },
     ],
   },
@@ -49,9 +53,14 @@ export const termsSections: LegalSection[] = [
   {
     heading: "§ 4 KI-Unterstützung",
     blocks: [
+      { type: "paragraph", text: FREE_CREDIT_NOTICE },
+      { type: "paragraph", text: PLUS_CREDIT_NOTICE },
+      { type: "paragraph", text: IMPORT_RULES },
       {
         type: "paragraph",
-        text: "Ein späterer KI-Import würde die von dir ausgewählten Texte oder Screenshots an einen benannten Modellanbieter übermitteln, um daraus einen editierbaren Rezeptvorschlag zu erstellen. Anbieter, Speicher- und Protokollierungseinstellungen werden vor Aktivierung in der Datenschutzerklärung offengelegt. Die Funktion ist im aktuellen Prototyp simuliert und sendet keine Inhalte an einen Modellanbieter.",
+        text: pilotAi
+          ? "Beim KI-Import erhält Microsoft Azure AI Foundry deinen Rezepttext. Lass persönliche Angaben weg und prüfe Zutaten und Garzeiten. Ohne KI entsteht der Entwurf lokal im Browser."
+          : "Die vorbereitete KI-Schnittstelle kann Rezepttext an ein konfiguriertes Modell in Microsoft Azure AI Foundry übermitteln und einen bearbeitbaren Entwurf erstellen. Derzeit bleibt sie deaktiviert. Screenshot-Übertragung ist noch nicht implementiert.",
       },
     ],
   },
@@ -60,11 +69,11 @@ export const termsSections: LegalSection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Ein kostenloses und ein kostenpflichtiges Angebot werden erst verbindlich, wenn Leistungen, Gesamtpreis einschließlich Umsatzsteuer, Abrechnungszeitraum, Laufzeit, Verlängerung, Zahlungsart und Kündigungsbedingungen vor der Bestellung klar angezeigt werden. Die derzeit angezeigten 4,99 € monatlich und 3,33 € monatlich (39,96 € pro Jahr) bei jährlicher Abrechnung sind reine Beispielwerte und keine buchbaren Preise.",
+        text: "Ein kostenloses und ein kostenpflichtiges Angebot werden erst verbindlich, wenn Leistungen, Gesamtpreis einschließlich Umsatzsteuer, Abrechnungszeitraum, Laufzeit, Verlängerung, Zahlungsart und Kündigungsbedingungen vor der Bestellung klar angezeigt werden. Das geplante Plus-Einstiegsabo kostet 1,49 € für die ersten 14 Tage. Anschließend verlängert es sich automatisch für 4,99 € je 30 Tage, sofern du es nicht vor Ablauf kündigst. Die Preise enthalten gegebenenfalls anfallende Umsatzsteuer.",
       },
       {
         type: "paragraph",
-        text: "Stripe ist noch nicht angebunden; es werden keine Zahlungen eingezogen und kein kostenpflichtiger Vertrag geschlossen. Ein späterer Bestellbutton wird die gesetzlichen Anforderungen für einen zahlungspflichtigen Vertrag erfüllen und eine Bestellbestätigung auf einem dauerhaften Datenträger auslösen.",
+        text: "Die Stripe-Schnittstelle für Checkout, Webhook und Kundenportal ist technisch vorbereitet, bleibt aber server- und browserseitig deaktiviert. Solange diese Sperren bestehen, werden keine Zahlungen eingezogen und keine kostenpflichtigen Verträge geschlossen. Vor Freigabe werden Anbieter- und Produktkonfiguration, Preisangaben, Bestellbestätigung und der vollständige Bestellablauf geprüft.",
       },
       {
         type: "link",
@@ -79,7 +88,7 @@ export const termsSections: LegalSection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Laufzeit, automatische Verlängerung und Kündigungsfrist eines künftigen Abos werden unmittelbar vor der Bestellung angegeben. Soweit gesetzlich erforderlich, wird KitchenMum eine leicht erreichbare Kündigungsfunktion bereitstellen. Das derzeitige Demo-Kundenportal und die Abo-Verwaltung nehmen keine Kündigung entgegen und ändern keinen Vertrag.",
+        text: "Im Testbetrieb wird kein kostenpflichtiges Abo angeboten. Nach Freigabe kannst du das Plus-Abo bis zum Ende der Einstiegsphase oder des laufenden 30-Tage-Zeitraums kündigen. Plus bleibt bis zum Ende des bereits bezahlten Zeitraums verfügbar. Für eine Kündigung kannst du die Seite „Verträge hier kündigen“ oder unsere Kontaktadresse nutzen.",
       },
       {
         type: "link",
@@ -140,11 +149,11 @@ export const withdrawalSections: LegalSection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Verbraucherinnen und Verbraucher haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen einen im Fernabsatz geschlossenen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsschlusses. Um das Widerrufsrecht auszuüben, musst du uns (Paul Konstantin Regler, Regler Productions, Kittenfeldstraße 2a, 91795 Dollnstein, Deutschland, info@reglerproductions.com, Telefon +49 152 16217838) mittels einer eindeutigen Erklärung über deinen Entschluss informieren. Du kannst dafür das unten stehende Musterformular verwenden; es ist nicht vorgeschrieben.",
+        text: "Verbraucherinnen und Verbraucher haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen einen im Fernabsatz geschlossenen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsschlusses. Um das Widerrufsrecht auszuüben, musst du uns (Paul Konstantin Regler, Polymath Productions, Kittenfeldstraße 2a, 91795 Dollnstein, Deutschland, info@reglerproductions.com, Telefon +49 152 16217838) mittels einer eindeutigen Erklärung über deinen Entschluss informieren. Du kannst dafür das unten stehende Musterformular verwenden; es ist nicht vorgeschrieben.",
       },
       {
         type: "paragraph",
-        text: "Zur Wahrung der Widerrufsfrist reicht es aus, dass du die Mitteilung vor Ablauf der Frist absendest. Nach einem wirksamen Widerruf erstatten wir erhaltene Zahlungen nach den gesetzlichen Vorgaben. Bei einem digitalen Dienst kann Wertersatz nur verlangt werden, wenn die gesetzlichen Voraussetzungen erfüllt sind. Ein etwaiger vorzeitiger Beginn oder ein Erlöschen des Widerrufsrechts setzt die jeweils erforderlichen ausdrücklichen Erklärungen und Bestätigungen voraus.",
+        text: "Zur Wahrung der Widerrufsfrist reicht es aus, dass du die Mitteilung vor Ablauf der Frist absendest. Nach einem wirksamen Widerruf erstatten wir deine Zahlungen unverzüglich, spätestens binnen 14 Tagen nach Eingang deines Widerrufs. Wir verwenden dasselbe Zahlungsmittel, sofern wir mit dir nicht ausdrücklich etwas anderes vereinbart haben. Für die Rückzahlung fallen keine Gebühren an. Bei einem digitalen Dienst kann Wertersatz nur verlangt werden, wenn die gesetzlichen Voraussetzungen erfüllt sind. Ein etwaiger vorzeitiger Beginn oder ein Erlöschen des Widerrufsrechts setzt die jeweils erforderlichen ausdrücklichen Erklärungen und Bestätigungen voraus.",
       },
     ],
   },
@@ -154,7 +163,7 @@ export const withdrawalSections: LegalSection[] = [
       {
         type: "notice",
         title: "An",
-        text: "Paul Konstantin Regler · Regler Productions · Kittenfeldstraße 2a · 91795 Dollnstein · info@reglerproductions.com",
+        text: "Paul Konstantin Regler · Polymath Productions · Kittenfeldstraße 2a · 91795 Dollnstein · info@reglerproductions.com",
         tone: "plain",
       },
       {
@@ -172,7 +181,7 @@ export const withdrawalSections: LegalSection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Widerruf und Kündigung sind unterschiedliche Erklärungen. Für ein späteres online abschließbares Abo wird geprüft, ob ein Kündigungsbutton nach § 312k BGB bereitzustellen ist. Die aktuelle Demo-Verwaltung ist kein wirksamer Kündigungsweg.",
+        text: "Ein Widerruf und eine Kündigung haben unterschiedliche Folgen. Möchtest du ein laufendes Abo beenden, nutze „Verträge hier kündigen“.",
       },
     ],
   },

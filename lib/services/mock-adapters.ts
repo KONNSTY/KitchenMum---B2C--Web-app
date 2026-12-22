@@ -3,7 +3,7 @@ import type {
   AuthAdapter,
   BillingAdapter,
 } from "@/lib/services/contracts";
-import type { RecipeDraft } from "@/lib/types";
+import { recipeDraftFromText } from "@/lib/services/text-recipe-import";
 
 export const mockAuth: AuthAdapter = {
   async signIn(email, password) {
@@ -38,60 +38,8 @@ export const mockBilling: BillingAdapter = {
 export const mockAiImport: AiImportAdapter = {
   async extractRecipe({ text, fileName }) {
     await new Promise((resolve) => setTimeout(resolve, 450));
-    const lines = text
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean);
-    const title =
-      lines[0]?.replace(/^#\s*/, "") ||
-      fileName?.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ") ||
-      "Neues Lieblingsrezept";
-    const firstNumberedStep = lines.findIndex((line) =>
-      /^\d+[.)]\s/.test(line),
-    );
-    const beforeSteps =
-      firstNumberedStep >= 0 ? lines.slice(0, firstNumberedStep) : lines;
-    const ingredientLines = beforeSteps
-      .filter((line) => /^(\d|[-•])/.test(line))
-      .slice(0, 12);
-    const stepLines = lines
-      .filter((line) =>
-        /^\d+[.)]|^(Zuerst|Dann|Anschließend|Danach|Zum Schluss)/i.test(line),
-      )
-      .slice(0, 6);
-    const searchableText = `${title} ${text}`.toLocaleLowerCase("de");
-    const category = /brot|sauerteig/.test(searchableText)
-      ? "Brot"
-      : /kuchen|torte|muffin/.test(searchableText)
-        ? "Kuchen"
-        : /one.?pot|pfanne|topf/.test(searchableText)
-          ? "Onepot"
-          : /blech|ofengemüse/.test(searchableText)
-            ? "Vom Blech"
-            : "Sonstige";
-    const image =
-      "https://images.unsplash.com/photo-1547592180-85f173990554?w=1000&q=85";
-    const draft: RecipeDraft = {
-      title,
-      description:
-        "Aus deinem Rezepttext erstellt. Bitte prüfe die Angaben vor dem Speichern.",
-      category,
-      image,
-      prepMinutes: null,
-      cookMinutes: null,
-      temperature: null,
-      servings: null,
-      ingredients: ingredientLines.length
-        ? ingredientLines.map((item) => item.replace(/^[-•]\s*/, ""))
-        : ["Zutat ergänzen"],
-      steps: stepLines.length
-        ? stepLines.map((item) => item.replace(/^\d+[.)]\s*/, ""))
-        : ["Zubereitungsschritt ergänzen"],
-      sourceUrl: "",
-      warnings: [
-        "Die KI-Erkennung ist hier als Frontend-Demo simuliert. Bitte fehlende Zeiten und Temperaturen selbst ergänzen.",
-      ],
-    };
+    const draft = recipeDraftFromText(text, fileName);
+    draft.warnings = ["Die KI-Erkennung ist hier als Frontend-Demo simuliert. Bitte fehlende Zeiten und Temperaturen selbst ergänzen."];
     return draft;
   },
 };

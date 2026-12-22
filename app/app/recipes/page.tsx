@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { RecipeGrid } from "@/components/ui";
@@ -7,6 +8,7 @@ import { useRecipes } from "@/lib/contexts/recipe-context";
 import { RECIPE_CATEGORIES, type RecipeCategory } from "@/lib/types";
 
 export default function RecipesPage() {
+  const { t, language } = useLanguage();
   const { recipes } = useRecipes();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<RecipeCategory | "Alle">("Alle");
@@ -16,18 +18,18 @@ export default function RecipesPage() {
         (item) =>
           (category === "Alle" || item.category === category) &&
           `${item.title} ${item.description} ${item.ingredients.join(" ")}`
-            .toLocaleLowerCase("de")
-            .includes(query.toLocaleLowerCase("de")),
+            .toLocaleLowerCase(language)
+            .includes(query.toLocaleLowerCase(language)),
       ),
-    [recipes, query, category],
+    [recipes, query, category, language],
   );
   return (
     <div className="page-content">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">Alles an einem Ort</span>
-          <h1>Meine Rezepte</h1>
-          <p>Finde genau das, worauf du heute Lust hast.</p>
+          <span className="eyebrow">{t("Alles an einem Ort")}</span>
+          <h1>{t("Meine Rezepte")}</h1>
+          <p>{t("Finde genau das, worauf du heute Lust hast.")}</p>
         </div>
       </div>
       <div className="content-toolbar">
@@ -36,13 +38,13 @@ export default function RecipesPage() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rezepte oder Zutaten suchen…"
-            aria-label="Rezepte suchen"
+            placeholder={t("Rezepte oder Zutaten suchen…")}
+            aria-label={t("Rezepte suchen")}
           />
         </label>
         <span className="result-count">
           <SlidersHorizontal size={15} /> {filtered.length}{" "}
-          {filtered.length === 1 ? "Rezept" : "Rezepte"}
+          {filtered.length === 1 ? t("Rezept") : t("Rezepte")}
         </span>
       </div>
       <div className="filters">
@@ -50,7 +52,7 @@ export default function RecipesPage() {
           className={`filter-chip ${category === "Alle" ? "active" : ""}`}
           onClick={() => setCategory("Alle")}
         >
-          Alle
+          {t("Alle")}
         </button>
         {RECIPE_CATEGORIES.map((item) => (
           <button
@@ -58,14 +60,14 @@ export default function RecipesPage() {
             className={`filter-chip ${category === item ? "active" : ""}`}
             onClick={() => setCategory(item)}
           >
-            {item}
+            {t(item)}
           </button>
         ))}
       </div>
       <RecipeGrid
         recipes={filtered}
-        emptyTitle="Nichts gefunden"
-        emptyText="Ändere deine Suche oder wähle eine andere Kategorie."
+        emptyTitle={t("Nichts gefunden")}
+        emptyText={t("Ändere deine Suche oder wähle eine andere Kategorie.")}
       />
     </div>
   );

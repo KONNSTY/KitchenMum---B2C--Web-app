@@ -11,7 +11,7 @@ service cloud.firestore {
     //   - email: string, required, <=254 chars, must match verified auth token;
     //     immutable to clients
     //   - settings: empty map, required; reserved for future server-managed data
-    //   - subscription: {plan, status}, required; values mirror the trusted
+    //   - subscription: plan, status and optional billing period fields mirror the trusted
     //     server subscription state and are immutable to clients
     //   - createdAt: timestamp, required, set at creation and immutable
     //   - updatedAt: timestamp, required, set with serverTimestamp on writes
@@ -68,10 +68,19 @@ service cloud.firestore {
         settings.keys().hasOnly([]);
     }
 
+    // PostgreSQL serializes nullable timestamptz values as ISO strings.
+    function validPeriod(value) {
+      return value == null || (value is string && value.size() <= 32 &&
+        value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$'));
+    }
+
     function isValidSubscription(subscription) {
-      return subscription is map && subscription.size() == 2 &&
+      return subscription is map &&
         subscription.keys().hasAll(['plan', 'status']) &&
-        subscription.keys().hasOnly(['plan', 'status']) &&
+        subscription.keys().hasOnly(['plan', 'status', 'currentPeriodStart', 'currentPeriodEnd', 'cancelAtPeriodEnd']) &&
+        validPeriod(subscription.get('currentPeriodStart', null)) &&
+        validPeriod(subscription.get('currentPeriodEnd', null)) &&
+        subscription.get('cancelAtPeriodEnd', false) is bool &&
         subscription.plan in ['free', 'plus_monthly', 'plus_yearly'] &&
         subscription.status in ['free', 'trialing', 'active', 'past_due', 'cancelled', 'expired'];
     }

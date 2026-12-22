@@ -1,0 +1,58 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KitchenMum · KI-Kalkulation</title>
+<style>
+*{box-sizing:border-box}body{background:#f9f6ef;color:#203830;font:16px/1.55 system-ui;margin:0 auto;padding:4vw;max-width:1160px}h1{font: bold clamp(32px,5vw,54px)/1.1 Georgia;margin:12px 0}h2{font-size:20px;margin:0 0 14px}b,a{color:#985026}section,details{padding:22px;background:white;border:1px solid #e6dfd0;border-radius:18px;margin:18px 0}form,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}label,small,footer{font-size:14px}input,select{display:block;width:100%;font:inherit;color:inherit;margin-top:6px;border:1px solid #c4cdc3;background:white;border-radius:8px;padding:10px}.cards>div{background:#174d41;color:white;border-radius:14px;padding:17px}.cards strong{display:block;font-size:27px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px;border-bottom:1px solid #eee}td:first-child,th:first-child{text-align:left}tr:last-child{font-weight:bold}tr.on{background:#ecf4e7}.scroll{overflow:auto}summary{cursor:pointer;font-weight:650}p{max-width:86ch}button{border:0;background:#e5ede3;padding:10px;border-radius:9px;color:inherit;cursor:pointer}
+</style>
+<b>KitchenMum &nbsp; / &nbsp; Azure AI Foundry &nbsp; · &nbsp; 22.12.2026</b>
+<h1>Was bleibt pro Abo?</h1>
+<p>Mistral Large 4 Global Standard · Fünf Rezeptvorlagen in sechs Sprachen. Alle Werte beziehen sich auf ein zahlendes Konto je Abrechnungszeitraum.</p>
+<section><form id="calc">
+<label>Tarif<select id="plan"><option value="4.99">Plus · 30 Tage</option><option value="1.49">Einstieg · 14 Tage</option><option value="39.96">Früherer Jahrespreis</option></select></label>
+<label>Bruttopreis in €<input id="price" type="number" value="4.99" min="0" step=".01"></label>
+<label>Sprache<select id="lang"><option value="Mix">Gleicher Sprachmix</option></select></label>
+<label>Importe pro Periode<input id="count" type="number" value="150" min="0"></label>
+<label>Übrige Kosten in €<input id="over" type="number" value="0" min="0" step=".01"></label>
+<label>Zielmarge vom Netto in %<input id="margin" type="number" value="60" min="0" max="100" step="any"></label>
+<label>Wiederholungen in %<input id="retry" type="number" value="6.6667" min="0" max="100" step="any"></label>
+<label>Euro je US-Dollar<input id="fx" type="number" value=".92" min=".01" step="any"></label>
+</form></section>
+<div class="cards" id="cards" aria-live="polite"></div>
+<p id="hint"></p>
+<section><h2>Kosten je Import und Kontingent</h2><div class="scroll"><table><thead><tr><th>Sprache</th><th>Ø Ausgabe­token</th><th>Ohne Retry<br>Cent</th><th>Mit 1 Retry<br>Cent</th><th>Planwert<br>Cent</th><th>Bis Kostendeckung</th><th>Bei Zielmarge</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>Alle sechs Sprachen sind gleich gewichtet. Die beiden letzten Spalten zeigen ganze Importe pro Periode. Die Rechnung verwendet intern ungerundete Werte.</small></section>
+<details><summary>Preise, Token und Gebühren anpassen</summary><form style="margin-top:16px">
+<label>Umsatzsteuer in %<input id="tax" type="number" min="0" value="19"></label>
+<label>Stripe inkl. Billing in %<input id="rate" type="number" min="0" value="2.2" step="any"></label>
+<label>Feste Gebühr in €<input id="fixed" type="number" min="0" value=".25" step="any"></label>
+<label>Input USD / Mio.<input id="pi" type="number" min="0" value=".70" step="any"></label>
+<label>Cache USD / Mio.<input id="pc" type="number" min="0" value=".07" step="any"></label>
+<label>Output USD / Mio.<input id="po" type="number" min="0" value="2.10" step="any"></label>
+<label>Eingabetokens je Aufruf<input id="tokens" type="number" min="0" value="1400"></label>
+<label>Davon gecacht<input id="cache" type="number" min="0" value="0"></label>
+<label>Fehlversuch · Output<input id="loss" type="number" min="0" value="5000"></label>
+</form><p>Ein erfolgreicher Versuch kostet Eingabe plus gemessene Ausgabe inklusive interner Verarbeitung. Dazu kommt für den Planwert die Wiederholungsquote mal Kosten eines Fehlversuchs. Das Modell geht davon aus, dass der zweite Versuch gelingt. Hosting, Mail, Support, Ausfälle und Kundengewinnung bei „Übrige Kosten“ je Konto und Periode eintragen.</p><button onclick="location.reload()">Werte zurücksetzen</button></details>
+<details><summary>30 gemessene Ausgaben und Annahmen</summary><div class="scroll"><table id="data"></table></div>
+<p>Der letzte Durchlauf hatte 0 von 30 Wiederholungen. Als Reserve dienen 2 von 30 aus der früheren Runde. Zwei absichtlich provozierte Abbrüche sind ausgeschlossen. Beim Risotto wurden 1.350 japanische und 1.367 indonesische Eingabetokens gemessen, davon jeweils 1.024 im Cache. Für die anderen Kombinationen fehlen vollständige Eingabemessungen. 1.400 Tokens ohne Cache und 0,92 EUR je USD sind Planannahmen. Längere Rezepte können teurer sein.</p></details>
+<footer>Listenpreise und Annahmen · <a href="https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/mistral-ai/">Azure Mistral</a> · <a href="https://stripe.com/de/pricing">Stripe Deutschland</a> · <a href="https://www.gesetze-im-internet.de/ustg_1980/__12.html">§ 12 UStG</a>. Die Werte werden lokal berechnet. Keine Live-Abrechnung.</footer>
+<script>
+const raw={"Deutsch": [1379, 1667, 1480, 2262, 1471], "Indonesisch": [2572, 2740, 1881, 1970, 2373], "Japanisch": [3781, 2492, 2231, 2584, 1533], "Mandarin": [2232, 2551, 2395, 1572, 1226], "Franz\u00f6sisch": [1500, 1769, 1709, 1700, 1624], "Spanisch": [1804, 1944, 1063, 2461, 2250]};
+const el=id=>document.getElementById(id), num=id=>Math.max(0,+el(id).value||0),fmt=(v,d=2)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+for(const lang of Object.keys(raw))el('lang').add(new Option(lang,lang));
+const tr=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+el('data').innerHTML=tr(['Vorlage',...Object.keys(raw)])+['Risotto','Dinkelbrot','Apfelkuchen','Ofengemüse','Gurkensalat'].map((name,i)=>tr([name,...Object.values(raw).map(v=>v[i])])).join('');
+raw.Mix=Object.values(raw).flat();
+function refresh(){
+const net=num('price')/(1+num('tax')/100),fees=num('price')*num('rate')/100+num('fixed'),budget=net-fees-num('over'),target=budget-net*Math.min(1,num('margin')/100);
+const cached=Math.min(num('tokens'),num('cache')),cost=t=>num('fx')*((num('tokens')-cached)*num('pi')+cached*num('pc')+t*num('po'))/1e6;
+const cap=(b,c)=>c>0?Math.max(0,Math.floor(b/c)):'–';
+el('rows').innerHTML=Object.entries(raw).map(([key,v])=>{
+const avg=v.reduce((a,b)=>a+b)/v.length,base=cost(avg),extra=cost(num('loss')),c=base+Math.min(1,num('retry')/100)*extra,active=el('lang').value===key;
+if(active){
+const ai=c*num('count'),left=budget-ai;
+el('cards').innerHTML=[['Netto abzüglich Stripe',fmt(net-fees)+' €'],['Azure',fmt(ai)+' €'],['Verbleibend',fmt(left)+' €'],['Marge vom Netto',net?fmt(left*100/net,1)+' %':'–']].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('');
+el('hint').textContent=target<0?'Die Zielmarge ist bereits vor KI-Kosten unterschritten.':'Für die gewählte Zielmarge bleiben '+fmt(target)+' € für Azure. Das reicht für '+cap(target,c)+' Importe zum Planwert. ';
+}
+return tr([key,fmt(avg,1),fmt(base*100,3),fmt((base+extra)*100,3),fmt(c*100,3),cap(budget,c),cap(target,c)]).replace('<tr>',active?'<tr class="on">':'<tr>')}).join('')}
+el('plan').onchange=()=>{el('price').value=el('plan').value;el('count').value=({'4.99':150,'1.49':30,'39.96':1200})[el('plan').value];refresh()};
+document.oninput=refresh;document.onsubmit=e=>e.preventDefault();refresh()
+</script></html>

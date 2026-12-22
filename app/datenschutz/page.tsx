@@ -1,19 +1,17 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/i18n/server";
 import { LegalPageLayout } from "@/components/legal/legal-page-layout";
 import { LegalSections } from "@/components/legal/legal-sections";
 import { privacySections } from "@/lib/legal/privacy";
 
-export const metadata: Metadata = {
-  title: "Datenschutzerklärung · KitchenMum",
-  description:
-    "Informationen zu Browserdaten, Rezepten, KI, Supabase, Stripe und geplanter Speicherung.",
-};
+export function generateMetadata() {
+  return pageMetadata("Datenschutzerklärung · KitchenMum", "Informationen zu Firebase, Rezepten, KI-Import und Speicherung.");
+}
 
 export default function PrivacyPage() {
   return (
     <LegalPageLayout
       title="Datenschutzerklärung"
-      description="Welche Daten diese Vorschau im Browser verarbeitet und was sich vor dem Produktivstart noch ändert."
+      description="Wie KitchenMum deine Konto- und Rezeptdaten verarbeitet und welche Rechte du hast."
     >
       <LegalSections sections={privacySections} />
     </LegalPageLayout>

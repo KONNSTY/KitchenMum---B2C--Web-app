@@ -1,20 +1,20 @@
-import type { Metadata } from "next";
+import { ContractNotice } from "@/components/legal/contract-notice";
+import { pageMetadata } from "@/lib/i18n/server";
 import { LegalPageLayout } from "@/components/legal/legal-page-layout";
 import { LegalSections } from "@/components/legal/legal-sections";
 import { withdrawalSections } from "@/lib/legal/terms";
 
-export const metadata: Metadata = {
-  title: "Widerruf · KitchenMum",
-  description:
-    "Vorbereiteter Entwurf der Widerrufsbelehrung und des Muster-Widerrufsformulars.",
-};
+export function generateMetadata() {
+  return pageMetadata("Widerruf · KitchenMum", "Vorbereiteter Entwurf der Widerrufsbelehrung und des Muster-Widerrufsformulars.");
+}
 
 export default function WithdrawalPage() {
   return (
     <LegalPageLayout
       title="Widerruf"
-      description="Vorbereiteter Informationstext und Musterformular für ein späteres kostenpflichtiges Abo."
+      description="Hier kannst du deinen Widerruf erklären und die Widerrufsbelehrung lesen."
     >
+      <ContractNotice withdrawal />
       <LegalSections sections={withdrawalSections} />
     </LegalPageLayout>
   );

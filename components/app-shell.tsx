@@ -1,11 +1,13 @@
 "use client";
 
+import { LanguageSelect, useLanguage } from "@/components/language";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import {
   BookOpen,
   ChefHat,
+  CircleHelp,
   CircleUserRound,
   CreditCard,
   Heart,
@@ -20,6 +22,8 @@ import {
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { closedPilot, closePilotSession } from "@/lib/api";
+import { FREE_CREDIT_NOTICE, PLUS_CREDIT_NOTICE, PLUS_INTRO_PRICE, PLUS_RENEWAL_NOTICE } from "@/lib/billing";
 import { useAuth } from "@/lib/contexts/auth-context";
 
 const mainLinks = [
@@ -34,6 +38,7 @@ const accountLinks = [
 ];
 
 function NavLinks({ mobile = false }: { mobile?: boolean }) {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const links = mobile
     ? [mainLinks[0], mainLinks[1], mainLinks[2], mainLinks[3]]
@@ -50,12 +55,12 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
             <Icon size={18} strokeWidth={1.8} />
             <span>
               {label === "Übersicht"
-                ? "Start"
+                ? t("Start")
                 : label === "Rezept hinzufügen"
-                  ? "Import"
+                  ? t("Import")
                   : label === "Meine Rezepte"
-                    ? "Rezepte"
-                    : "Merkliste"}
+                    ? t("Rezepte")
+                    : t("Merkliste")}
             </span>
           </Link>
         ) : (
@@ -65,7 +70,7 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
             className={`side-link ${active ? "active" : ""}`}
           >
             <Icon size={18} strokeWidth={1.8} />
-            <span>{label}</span>
+            <span>{t(label)}</span>
           </Link>
         );
       })}
@@ -76,29 +81,78 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
 export function AppShell({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading } = useAuth();
   useEffect(() => {
-    if (!loading && (!user || !user.emailVerified)) router.replace("/login");
+    if (closedPilot && !loading && (!user || !user.emailVerified)) router.replace("/login");
   }, [loading, user, router]);
   const crumb = pathname.includes("/recipes/")
-    ? "Rezept"
+    ? t("Rezept")
     : pathname.includes("import")
-      ? "Rezept hinzufügen"
+      ? t("Rezept hinzufügen")
       : pathname.includes("favorites")
-        ? "Favoriten"
+        ? t("Favoriten")
         : pathname.includes("plan")
-          ? "Abo & Vorteile"
+          ? t("Abo & Vorteile")
           : pathname.includes("account")
-            ? "Einstellungen"
+            ? t("Einstellungen")
             : pathname.includes("recipes")
-              ? "Meine Rezepte"
-              : "Deine Küche";
-  if (loading || !user || !user.emailVerified) {
-    return <main className="auth-page"><p role="status">Dein Konto wird geladen …</p></main>;
+              ? t("Meine Rezepte")
+              : t("Deine Küche");
+  if (loading || (closedPilot && (!user || !user.emailVerified))) {
+    return <main className="auth-page"><p role="status">{t("Dein Konto wird geladen …")}</p></main>;
   }
-  const displayName = user.displayName || user.email?.split("@")[0] || "Konto";
+  if (!user || !user.emailVerified) {
+    const authLink = `/login?next=${encodeURIComponent(pathname)}`;
+    const plan = pathname === "/app/plan";
+    const features = [
+      { ...mainLinks[1], description: "Sammle deine Rezepte und finde sie über die Suche und Kategorien wieder." },
+      { ...mainLinks[2], description: "Füge Rezepte von Hand hinzu oder erstelle aus einem Rezepttext einen Entwurf." },
+      { ...mainLinks[3], description: "Markiere Lieblingsrezepte und öffne sie direkt aus deiner Merkliste." },
+      { ...accountLinks[0], description: "Speichere mehr als 30 Rezepte und nutze den KI-Import mit KitchenMum Plus." },
+    ];
+    return (
+      <main className="app-main app-preview">
+        <header className="topbar">
+          <Link href="/" className="brand"><ChefHat size={21} /> KitchenMum</Link>
+          <div className="top-actions">
+            <LanguageSelect />
+            <Link className="btn-quiet" href={authLink}>{t("Anmelden")}</Link>
+          </div>
+        </header>
+        <div className="page-content">
+          <div className="page-heading"><div>
+            <h1>{crumb}</h1>
+            <p>{t("Entdecke die Funktionen von KitchenMum. Für deine eigenen Rezepte brauchst du ein Konto.")}</p>
+          </div></div>
+          {plan && (
+            <article className="plan-card featured">
+              <h2>{t("KitchenMum Plus Testabo")}</h2>
+              <p className="plan-price">{PLUS_INTRO_PRICE} <small>{t("für die ersten 14 Tage")}</small></p>
+              <p>{t(PLUS_RENEWAL_NOTICE)}</p>
+              <p>{t(FREE_CREDIT_NOTICE)} {t(PLUS_CREDIT_NOTICE)}</p>
+              <Link href="/kuendigung">{t("Verträge hier kündigen")}</Link>
+            </article>
+          )}
+          <div className="plan-grid">
+            {features.map(({ href, label, icon: Icon, description }) => (
+              <article key={href} className="plan-card">
+                <Icon size={22} aria-hidden="true" />
+                <h2>{t(label)}</h2>
+                <p>{t(description)}</p>
+                <Link className="btn-secondary" href={pathname === href ? authLink : href}>
+                  {t(pathname === href ? "Anmelden" : "Ansehen")}
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </main>
+    );
+  }
+  const displayName = user.displayName || user.email?.split("@")[0] || t("Konto");
   const initials = displayName.slice(0, 1).toUpperCase();
   return (
     <div className="app-frame">
@@ -109,12 +163,12 @@ export function AppShell({
           </span>
           <span>KitchenMum</span>
         </Link>
-        <div className="side-label">Deine Küche</div>
+        <div className="side-label">{t("Deine Küche")}</div>
         <nav className="side-nav">
           <NavLinks />
         </nav>
         <div className="side-bottom">
-          <div className="side-label">Dein Konto</div>
+          <div className="side-label">{t("Dein Konto")}</div>
           <nav className="side-nav">
             {accountLinks.map(({ href, label, icon: Icon }) => (
               <Link
@@ -123,31 +177,31 @@ export function AppShell({
                 className={`side-link ${pathname.startsWith(href) ? "active" : ""}`}
               >
                 <Icon size={18} />
-                <span>{label}</span>
+                <span>{t(label)}</span>
               </Link>
             ))}
           </nav>
-          <div className="upgrade-card">
+          {!closedPilot && <div className="upgrade-card">
             <strong>
-              <Sparkles size={15} /> Mehr Genuss, mehr Platz
+              <Sparkles size={15} /> {t("Mehr Genuss, mehr Platz")}
             </strong>
             <p>
-              Speichere unbegrenzt viele Rezepte und nutze alle KI-Funktionen.
+              {t("Speichere unbegrenzt viele Rezepte und nutze alle KI-Funktionen.")}
             </p>
             <Link className="btn-primary btn-full" href="/app/plan">
-              Premium entdecken
+              {t("Premium entdecken")}
             </Link>
-          </div>
+          </div>}
           <div className="sidebar-user">
             <span className="avatar">{initials}</span>
             <span>
               <strong>{displayName}</strong>
-              <small>Free Mitglied</small>
+              <small>{t("Mein Konto")}</small>
             </span>
             <button
               className="icon-button ms-auto"
-              aria-label="Abmelden"
-              onClick={() => void signOut(auth).then(() => router.push("/"))}
+              aria-label={t("Abmelden")}
+              onClick={() => void closePilotSession(user).finally(() => signOut(auth).then(() => router.push("/"))).catch(() => {})}
             >
               <LogOut size={16} />
             </button>
@@ -165,24 +219,28 @@ export function AppShell({
             </Link>
           </div>
           <div className="breadcrumb">
-            Meine Küche <span aria-hidden="true">/</span>{" "}
+            {t("Meine Küche")} <span aria-hidden="true">/</span>{" "}
             <strong>{crumb}</strong>
           </div>
           <div className="top-actions">
+          <LanguageSelect />
+            <Link href="/hilfe" className="icon-button" aria-label={t("Hilfezentrum")}>
+              <CircleHelp size={17} />
+            </Link>
             <Link
               href="/app/recipes"
               className="icon-button"
-              aria-label="Rezepte suchen"
+              aria-label={t("Rezepte suchen")}
             >
               <Search size={17} />
             </Link>
             <button
               className="icon-button"
-              aria-label="Benachrichtigungen"
+              aria-label={t("Benachrichtigungen")}
               onClick={() =>
                 window.dispatchEvent(
                   new CustomEvent("kitchenmum-toast", {
-                    detail: "Du bist auf dem neuesten Stand.",
+                    detail: t("Du bist auf dem neuesten Stand."),
                   }),
                 )
               }
@@ -192,7 +250,7 @@ export function AppShell({
             <Link
               href="/app/account"
               className="avatar"
-              aria-label="Zum Profil"
+              aria-label={t("Zum Profil")}
             >
               {initials}
             </Link>

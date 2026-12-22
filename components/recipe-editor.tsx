@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import { useState } from "react";
 import { ArrowLeft, ImagePlus, Save } from "lucide-react";
 import Link from "next/link";
@@ -19,8 +20,10 @@ export function RecipeEditor({
   onSave: (draft: RecipeDraft) => void | Promise<void>;
   saveLabel?: string;
 }) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState("");
+  const hasImportedImage = draft.image.startsWith("data:image/webp;base64,");
   const set = <K extends keyof RecipeDraft>(key: K, value: RecipeDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -47,29 +50,29 @@ export function RecipeEditor({
     <form onSubmit={submit} className="editor-layout">
       <div className="editor-main">
         <section className="panel">
-          <h2>Rezeptdetails</h2>
+          <h2>{t("Rezeptdetails")}</h2>
           <div className="field">
-            <label htmlFor="recipe-title">Rezeptname</label>
+            <label htmlFor="recipe-title">{t("Rezeptname")}</label>
             <input
               id="recipe-title"
               value={draft.title}
               onChange={(e) => set("title", e.target.value)}
-              placeholder="z. B. Zitronen-Mohn-Kuchen"
+              placeholder={t("z. B. Zitronen-Mohn-Kuchen")}
               required
             />
           </div>
           <div className="field">
-            <label htmlFor="recipe-description">Kurzbeschreibung</label>
+            <label htmlFor="recipe-description">{t("Kurzbeschreibung")}</label>
             <textarea
               id="recipe-description"
               value={draft.description}
               onChange={(e) => set("description", e.target.value)}
-              placeholder="Was macht dieses Rezept besonders?"
+              placeholder={t("Was macht dieses Rezept besonders?")}
             />
           </div>
           <div className="form-grid">
             <div className="field">
-              <label htmlFor="recipe-category">Kategorie</label>
+              <label htmlFor="recipe-category">{t("Kategorie")}</label>
               <select
                 id="recipe-category"
                 value={draft.category}
@@ -78,12 +81,12 @@ export function RecipeEditor({
                 }
               >
                 {RECIPE_CATEGORIES.map((category) => (
-                  <option key={category}>{category}</option>
+                  <option key={category} value={category}>{t(category)}</option>
                 ))}
               </select>
             </div>
             <div className="field">
-              <label htmlFor="recipe-source">Quelle (optional)</label>
+              <label htmlFor="recipe-source">{t("Quelle (optional)")}</label>
               <input
                 id="recipe-source"
                 type="url"
@@ -95,24 +98,24 @@ export function RecipeEditor({
           </div>
         </section>
         <section className="panel">
-          <h2>Zutaten</h2>
+          <h2>{t("Zutaten")}</h2>
           <p className="form-hint">
-            Eine Zutat pro Zeile. Mengen und Einheiten kannst du frei anpassen.
+            {t("Eine Zutat pro Zeile. Mengen und Einheiten kannst du frei anpassen.")}
           </p>
           <div className="field">
             <label className="visually-hidden" htmlFor="recipe-ingredients">
-              Zutatenliste
+              {t("Zutatenliste")}
             </label>
             <textarea
               id="recipe-ingredients"
               className="long-textarea"
               value={draft.ingredients.join("\n")}
               onChange={(e) => set("ingredients", e.target.value.split("\n"))}
-              placeholder={"250 g Mehl\n2 Eier\n1 Prise Salz"}
+              placeholder={t("250 g Mehl\n2 Eier\n1 Prise Salz")}
             />
           </div>
           <div className="field mb-0">
-            <label htmlFor="recipe-servings">Portionen</label>
+            <label htmlFor="recipe-servings">{t("Portionen")}</label>
             <input
               id="recipe-servings"
               type="number"
@@ -126,13 +129,13 @@ export function RecipeEditor({
           </div>
         </section>
         <section className="panel">
-          <h2>Zubereitung</h2>
+          <h2>{t("Zubereitung")}</h2>
           <p className="form-hint">
-            Ein Schritt pro Zeile – die Nummerierung wird automatisch ergänzt.
+            {t("Ein Schritt pro Zeile – die Nummerierung wird automatisch ergänzt.")}
           </p>
           <div className="field mb-0">
             <label className="visually-hidden" htmlFor="recipe-steps">
-              Zubereitungsschritte
+              {t("Zubereitungsschritte")}
             </label>
             <textarea
               id="recipe-steps"
@@ -140,7 +143,7 @@ export function RecipeEditor({
               value={draft.steps.join("\n")}
               onChange={(e) => set("steps", e.target.value.split("\n"))}
               placeholder={
-                "Backofen auf 180 °C vorheizen.\nZutaten vermengen und den Teig backen."
+                t("Backofen auf 180 °C vorheizen.\nZutaten vermengen und den Teig backen.")
               }
             />
           </div>
@@ -148,9 +151,9 @@ export function RecipeEditor({
       </div>
       <aside className="editor-aside">
         <section className="panel">
-          <h3>Zeiten & Temperatur</h3>
+          <h3>{t("Zeiten & Temperatur")}</h3>
           <div className="field">
-            <label htmlFor="prep-time">Vorbereitung (Min.)</label>
+            <label htmlFor="prep-time">{t("Vorbereitung (Min.)")}</label>
             <input
               id="prep-time"
               type="number"
@@ -166,7 +169,7 @@ export function RecipeEditor({
             />
           </div>
           <div className="field">
-            <label htmlFor="cook-time">Koch- / Backzeit (Min.)</label>
+            <label htmlFor="cook-time">{t("Koch- / Backzeit (Min.)")}</label>
             <input
               id="cook-time"
               type="number"
@@ -182,7 +185,7 @@ export function RecipeEditor({
             />
           </div>
           <div className="field mb-0">
-            <label htmlFor="recipe-temp">Temperatur (°C)</label>
+            <label htmlFor="recipe-temp">{t("Temperatur (°C)")}</label>
             <input
               id="recipe-temp"
               type="number"
@@ -199,44 +202,44 @@ export function RecipeEditor({
           </div>
         </section>
         <section className="panel">
-          <h3>Rezeptfoto</h3>
+          <h3>{t("Rezeptfoto")}</h3>
           <div className="photo-preview">
             <Image
               src={draft.image}
-              alt="Vorschau des Rezeptfotos"
+              alt={t("Vorschau des Rezeptfotos")}
               width={560}
               height={310}
               unoptimized
             />
             <span>
-              <ImagePlus size={14} /> Foto-Vorschau
+              <ImagePlus size={14} /> {t("Foto-Vorschau")}
             </span>
           </div>
           <div className="field mb-0">
-            <label htmlFor="recipe-image">Bild-URL</label>
+            <label htmlFor="recipe-image">{t("Bild-URL")}</label>
             <input
               id="recipe-image"
-              value={draft.image}
+              value={hasImportedImage ? "" : draft.image}
               onChange={(e) => set("image", e.target.value)}
               placeholder="https://…"
             />
           </div>
           <p className="form-hint mb-0">
-            Datei-Upload wird für die spätere Storage-Anbindung vorbereitet.
+            {t("Datei-Upload wird für die spätere Storage-Anbindung vorbereitet.")}
           </p>
         </section>
         <div className="editor-sticky-actions">
           <button type="submit" className="btn-primary btn-full">
             <Save size={16} />
-            {saveLabel}
+            {t(saveLabel)}
           </button>
           <Link href="/app" className="btn-secondary btn-full">
-            <ArrowLeft size={15} /> Abbrechen
+            <ArrowLeft size={15} /> {t("Abbrechen")}
           </Link>
         </div>
         {error && (
           <p className="form-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
       </aside>

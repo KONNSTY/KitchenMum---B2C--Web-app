@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,6 +18,7 @@ import { useRecipes } from "@/lib/contexts/recipe-context";
 import { RECIPE_CATEGORIES, type RecipeCategory } from "@/lib/types";
 
 export default function DashboardPage() {
+  const { t, language } = useLanguage();
   const { recipes } = useRecipes();
   const [category, setCategory] = useState<RecipeCategory | "Alle">("Alle");
   const filtered = useMemo(
@@ -30,32 +32,31 @@ export default function DashboardPage() {
     <div className="page-content">
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow">Mittwoch, 18. November</span>
-          <h1>Was kochen wir heute?</h1>
+          <span className="eyebrow">{new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</span>
+          <h1>{t("Was kochen wir heute?")}</h1>
           <p>
-            Deine schönsten Rezeptideen sind hier. Such dir etwas Leckeres aus
-            oder füge deine nächste Inspiration hinzu.
+            {t("Deine schönsten Rezeptideen sind hier. Such dir etwas Leckeres aus oder füge deine nächste Inspiration hinzu.")}
           </p>
           <Link href="/app/import" className="btn-primary">
-            <Plus size={17} /> Rezept hinzufügen
+            <Plus size={17} /> {t("Rezept hinzufügen")}
           </Link>
         </div>
         <Image
           className="hero-illustration"
           src="https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1000&q=85"
-          alt="Gemütliche Küche mit frischen Zutaten"
+          alt={t("Gemütliche Küche mit frischen Zutaten")}
           width={640}
           height={420}
         />
       </section>
-      <section className="stat-row" aria-label="Deine Rezeptsammlung">
+      <section className="stat-row" aria-label={t("Deine Rezeptsammlung")}>
         <div className="stat-card">
           <span className="stat-icon">
             <BookOpen size={18} />
           </span>
           <span>
             <strong>{recipes.length}</strong>
-            <small>gespeicherte Rezepte</small>
+            <small>{t("gespeicherte Rezepte")}</small>
           </span>
         </div>
         <div className="stat-card">
@@ -64,7 +65,7 @@ export default function DashboardPage() {
           </span>
           <span>
             <strong>{recipes.filter((r) => r.favorite).length}</strong>
-            <small>Lieblingsrezepte</small>
+            <small>{t("Lieblingsrezepte")}</small>
           </span>
         </div>
         <div className="stat-card">
@@ -73,14 +74,14 @@ export default function DashboardPage() {
           </span>
           <span>
             <strong>{new Set(recipes.map((r) => r.category)).size}</strong>
-            <small>Kategorien befüllt</small>
+            <small>{t("Kategorien befüllt")}</small>
           </span>
         </div>
       </section>
       <div className="section-head">
-        <h2>Deine Rezeptsammlung</h2>
+        <h2>{t("Deine Rezeptsammlung")}</h2>
         <Link href="/app/recipes" className="btn-quiet">
-          Alle ansehen <ArrowRight size={15} />
+          {t("Alle ansehen")} <ArrowRight size={15} />
         </Link>
       </div>
       <div className="filters">
@@ -88,7 +89,7 @@ export default function DashboardPage() {
           className={`filter-chip ${category === "Alle" ? "active" : ""}`}
           onClick={() => setCategory("Alle")}
         >
-          Alle Rezepte
+          {t("Alle Rezepte")}
         </button>
         {RECIPE_CATEGORIES.map((item) => (
           <button
@@ -96,7 +97,7 @@ export default function DashboardPage() {
             key={item}
             onClick={() => setCategory(item)}
           >
-            {item}
+            {t(item)}
           </button>
         ))}
       </div>
@@ -106,19 +107,17 @@ export default function DashboardPage() {
           <Sparkles size={20} />
         </div>
         <div>
-          <strong>Ein Rezept aus deinem Feed gefunden?</strong>
+          <strong>{t("Ein Rezept aus deinem Feed gefunden?")}</strong>
           <p>
-            Mit der KI-Rezeptaufnahme werden Zutaten und Zubereitung zum ersten
-            Entwurf.
+            {t("Mit der KI-Rezeptaufnahme werden Zutaten und Zubereitung zum ersten Entwurf.")}
           </p>
         </div>
         <Link href="/app/import" className="btn-secondary">
-          Jetzt ausprobieren <ArrowRight size={15} />
+          {t("Jetzt ausprobieren")} <ArrowRight size={15} />
         </Link>
       </section>
       <p className="demo-caption">
-        <Clock3 size={13} /> Prototyp mit lokalen Beispieldaten – deine
-        Änderungen bleiben in diesem Browser gespeichert.
+        <Clock3 size={13} /> {t("Prototyp mit lokalen Beispieldaten – deine Änderungen bleiben in diesem Browser gespeichert.")}
       </p>
     </div>
   );

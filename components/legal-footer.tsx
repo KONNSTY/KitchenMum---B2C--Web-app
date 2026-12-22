@@ -1,18 +1,21 @@
+"use client";
+
+import { useLanguage } from "@/components/language";
 import Link from "next/link";
 import { ChefHat } from "lucide-react";
 import { CookieSettingsButton } from "@/components/cookie-consent-provider";
 
+import { legalLinks } from "@/lib/legal/navigation";
+
 const footerLinks = [
   { href: "/app/plan", label: "Preise" },
   { href: "/app/account", label: "Konto" },
-  { href: "/impressum", label: "Impressum" },
-  { href: "/datenschutz", label: "Datenschutz" },
-  { href: "/agb", label: "AGB & Abo" },
-  { href: "/widerruf", label: "Widerruf" },
-  { href: "/cookies", label: "Cookies" },
+  { href: "/hilfe", label: "Hilfezentrum" },
+  ...legalLinks,
 ];
 
 export function LegalFooter() {
+  const { t } = useLanguage();
   return (
     <footer className="site-legal-footer">
       <div className="site-legal-footer-main">
@@ -23,22 +26,21 @@ export function LegalFooter() {
           <span>KitchenMum</span>
         </Link>
         <p>
-          Ein digitales Rezeptbuch von <strong>Regler Productions</strong> ·
-          Polymath Productions
+          {t("Ein digitales Rezeptbuch von")} <a href="https://reglerproductions.com/">Polymath Productions</a>
         </p>
-        <nav aria-label="Rechtliche Informationen">
+        <nav aria-label={t("Rechtliche Informationen")}>
           {footerLinks.map((link) => (
             <Link key={link.href} href={link.href}>
-              {link.label}
+              {t(link.label)}
             </Link>
           ))}
           <CookieSettingsButton className="footer-cookie-link">
-            Cookie-Einstellungen
+            {t("Cookie-Einstellungen")}
           </CookieSettingsButton>
         </nav>
       </div>
       <p className="site-legal-footer-owner">
-        Betrieben von Paul Konstantin Regler, Einzelunternehmer ·
+        {t("Betrieben von Paul Konstantin Regler ·")}
         <a href="mailto:info@reglerproductions.com"> info@reglerproductions.com</a>
       </p>
     </footer>

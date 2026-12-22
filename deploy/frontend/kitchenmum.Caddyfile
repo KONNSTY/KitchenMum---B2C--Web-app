@@ -1,0 +1,7 @@
+kitchenmum.com {
+	reverse_proxy frontend-frontend-1:3000
+}
+
+www.kitchenmum.com {
+	redir https://kitchenmum.com{uri} 308
+}

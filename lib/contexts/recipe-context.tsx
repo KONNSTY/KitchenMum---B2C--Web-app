@@ -30,20 +30,21 @@ export function RecipeProvider({ children }: Readonly<{ children: React.ReactNod
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    let cancelled = false;
     if (authLoading) return;
+    const controller = new AbortController();
+    const { signal } = controller;
     if (!user || !user.emailVerified) {
       queueMicrotask(() => {
-        if (!cancelled) { setRecipes([]); setReady(true); }
+        if (!signal.aborted) { setRecipes([]); setReady(true); }
       });
-      return;
+      return () => controller.abort();
     }
-    queueMicrotask(() => { if (!cancelled) setReady(false); });
-    apiRequest<Recipe[]>(user, "v1/recipes")
-      .then((rows) => { if (!cancelled) setRecipes(rows); })
-      .catch(() => { if (!cancelled) setRecipes([]); })
-      .finally(() => { if (!cancelled) setReady(true); });
-    return () => { cancelled = true; };
+    queueMicrotask(() => { if (!signal.aborted) setReady(false); });
+    apiRequest<Recipe[]>(user, "v1/recipes", { signal })
+      .then((rows) => { if (!signal.aborted) setRecipes(rows); })
+      .catch(() => { if (!signal.aborted) setRecipes([]); })
+      .finally(() => { if (!signal.aborted) setReady(true); });
+    return () => controller.abort();
   }, [user, authLoading]);
 
   const addRecipe = useCallback(async (draft: RecipeDraft) => {
