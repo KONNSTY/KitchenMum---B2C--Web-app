@@ -633,5 +633,8 @@
   "Ein Beitragslink benötigt den KI-Import.": "帖子链接需要使用 AI 导入。",
   "Füge einen öffentlichen Instagram- oder TikTok-Beitragslink ein.": "请粘贴公开的 Instagram 或 TikTok 帖子链接。",
   "Der Beitragstext ist öffentlich nicht abrufbar. Du kannst den Rezepttext direkt einfügen.": "无法公开读取帖子说明。你可以直接粘贴食谱文本。",
-  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "帖子说明中没有同时包含食材和做法的完整食谱。"
+  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "帖子说明中没有同时包含食材和做法的完整食谱。",
+  "Diese Woche verfügbar": "本周可用",
+  "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "已达到每周上限。你可以从周一 00:00 UTC 起再次导入。",
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "每周最多使用 AI 导入 70 次。限额在每周一 00:00 UTC 重置。仅成功生成的草稿计入限额，自动重试免费。"
 }

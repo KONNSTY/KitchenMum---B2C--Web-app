@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 from kitchenmum.core import get_pool
 
-DAILY_LIMIT = 10
+WEEKLY_LIMIT = 70
 PERIOD = timedelta(days=30)
 
 
@@ -33,7 +33,8 @@ def balance(uid: str, *, reserve: bool = False):
         if reserve:
             db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (uid,))
         now = db.execute("SELECT clock_timestamp() AS ts").fetchone()["ts"].astimezone(timezone.utc)
-        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        week_start = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=now.weekday())
+        week_reset = week_start + timedelta(weeks=1)
         sub = db.execute(
             """SELECT provider, plan_key, status, current_period_start, current_period_end, created_at
                FROM app.subscriptions WHERE user_id = %s""", (uid,)
@@ -42,21 +43,25 @@ def balance(uid: str, *, reserve: bool = False):
         # Orphaned reservations expire well after the 70s generation deadline.
         usage = db.execute(
             """SELECT count(*) FILTER (WHERE period_start IS NOT DISTINCT FROM %s::timestamptz) AS used,
-                      count(*) FILTER (WHERE reserved_at >= %s) AS today
+                      count(*) FILTER (WHERE reserved_at >= %s) AS this_week
                FROM app.ai_imports WHERE user_id = %s AND (completed OR reserved_at > %s)
                  AND (reserved_at >= %s OR period_start IS NOT DISTINCT FROM %s::timestamptz)""",
-            (start, midnight, uid, now - timedelta(minutes=3), midnight, start),
+            (start, week_start, uid, now - timedelta(minutes=3), week_start, start),
         ).fetchone()
         remaining = max(0, limit - usage["used"])
-        daily = max(0, DAILY_LIMIT - usage["today"])
+        weekly = max(0, WEEKLY_LIMIT - usage["this_week"])
         if not reserve:
-            return {"plan": plan, "limit": limit, "remaining": remaining, "daily": DAILY_LIMIT,
-                    "dailyRemaining": daily, "available": min(remaining, daily),
-                    "periodEnd": end, "dailyReset": midnight + timedelta(days=1)}
+            return {
+                "plan": plan, "limit": limit, "remaining": remaining,
+                "weekly": WEEKLY_LIMIT, "weeklyRemaining": weekly,
+                "available": min(remaining, weekly), "periodEnd": end, "weeklyReset": week_reset,
+                # Keep the previous client’s refresh timer working during deployment.
+                "daily": WEEKLY_LIMIT, "dailyRemaining": weekly, "dailyReset": week_reset,
+            }
         if not remaining:
             raise HTTPException(429, "Deine KI-Importe sind aufgebraucht.")
-        if not daily:
-            raise HTTPException(429, "Tageslimit erreicht. Ab 00:00 UTC kannst du wieder importieren.")
+        if not weekly:
+            raise HTTPException(429, "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.")
         return db.execute(
             "INSERT INTO app.ai_imports(user_id, period_start, reserved_at) VALUES (%s,%s,%s) RETURNING id",
             (uid, start, now),

@@ -41,9 +41,9 @@ Das Einstiegsabo kostet 1,49 € brutto für 14 Tage. Danach kostet es 4,99 € 
 | Bezahlter Einstieg | 30 | erste 14 Tage |
 | Plus | 150 | je 30 Tage |
 
-Maximal 10 erfolgreiche KI-Entwürfe pro Konto und UTC-Kalendertag, auch bei Tarifwechsel. Ein Entwurf zählt bei erfolgreicher Erzeugung, unabhängig vom Speichern. Ungenutzte Plus-Importe verfallen. Nach Aboende gilt das verbleibende Gratisguthaben. Lokale Entwürfe verbrauchen keine Importe.
+Maximal 70 erfolgreiche KI-Entwürfe pro Konto und UTC-Kalenderwoche, auch bei Tarifwechsel. Das Wochenlimit beginnt montags um 00:00 UTC neu. Ein Entwurf zählt bei erfolgreicher Erzeugung, unabhängig vom Speichern. Ungenutzte Plus-Importe verfallen. Nach Aboende gilt das verbleibende Gratisguthaben. Lokale Entwürfe verbrauchen keine Importe.
 
-Migration 016 vor der API ausrollen. GET /api/v1/ai/credits liefert den verbleibenden Vorrat und das heute verfügbare Minimum. POST /api/v1/ai/recipes/extract reserviert vor Azure einen Platz. Beide Modellversuche teilen sich diese Reservierung. Endgültige Fehler geben den Platz frei, verwaiste Reservierungen werden nach drei Minuten ignoriert. Azure kann auch fehlgeschlagene Versuche berechnen. Für die Kalkulation alle Modellaufrufe einschließlich der Wiederholungen einbeziehen.
+Migration 016 vor der API ausrollen. GET /api/v1/ai/credits liefert den verbleibenden Vorrat und das in dieser Woche verfügbare Kontingent. POST /api/v1/ai/recipes/extract reserviert vor Azure einen Platz. Beide Modellversuche teilen sich diese Reservierung. Endgültige Fehler geben den Platz frei, verwaiste Reservierungen werden nach drei Minuten ignoriert. Azure kann auch fehlgeschlagene Versuche berechnen. Für die Kalkulation alle Modellaufrufe einschließlich der Wiederholungen einbeziehen.
 
 Zum Testen eine isolierte, leere PostgreSQL-Instanz mit lokaler Vertrauensauthentifizierung über KITCHENMUM_TEST_DB angeben und im Backend python -m pytest ausführen. Der Integrationstest legt Schema und Rolle selbst an. Keine produktive Datenbank verwenden.
 

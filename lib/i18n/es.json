@@ -633,5 +633,8 @@
   "Ein Beitragslink benötigt den KI-Import.": "Los enlaces requieren la importación con IA.",
   "Füge einen öffentlichen Instagram- oder TikTok-Beitragslink ein.": "Pega el enlace de una publicación pública de Instagram o TikTok.",
   "Der Beitragstext ist öffentlich nicht abrufbar. Du kannst den Rezepttext direkt einfügen.": "No se puede acceder públicamente a la descripción. Puedes pegar el texto de la receta directamente.",
-  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "La descripción no contiene una receta completa con ingredientes y preparación."
+  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "La descripción no contiene una receta completa con ingredientes y preparación.",
+  "Diese Woche verfügbar": "Disponible esta semana",
+  "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "Se alcanzó el límite semanal. Podrás volver a importar el lunes a las 00:00 UTC.",
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Máximo de 70 importaciones con IA por semana. El límite se restablece los lunes a las 00:00 UTC. Solo cuentan los borradores generados correctamente. Los reintentos automáticos son gratuitos."
 }

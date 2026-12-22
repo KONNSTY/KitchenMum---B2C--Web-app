@@ -633,5 +633,8 @@
   "Ein Beitragslink benötigt den KI-Import.": "投稿リンクの読み取りにはAIインポートが必要です。",
   "Füge einen öffentlichen Instagram- oder TikTok-Beitragslink ein.": "公開されているInstagramまたはTikTokの投稿リンクを貼り付けてください。",
   "Der Beitragstext ist öffentlich nicht abrufbar. Du kannst den Rezepttext direkt einfügen.": "投稿文を公開状態で取得できません。レシピのテキストを直接貼り付けられます。",
-  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "投稿文に材料と調理手順がそろったレシピがありません。"
+  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "投稿文に材料と調理手順がそろったレシピがありません。",
+  "Diese Woche verfügbar": "今週利用可能",
+  "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "週間上限に達しました。月曜日の00:00 UTCから再びインポートできます。",
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "AIインポートは週に最大70件です。上限は毎週月曜日の00:00 UTCにリセットされます。正常に作成された下書きのみがカウントされ、自動再試行は無料です。"
 }

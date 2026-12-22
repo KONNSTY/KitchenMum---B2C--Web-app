@@ -633,5 +633,8 @@
   "Ein Beitragslink benötigt den KI-Import.": "Tautan postingan memerlukan impor dengan AI.",
   "Füge einen öffentlichen Instagram- oder TikTok-Beitragslink ein.": "Tempel tautan postingan publik Instagram atau TikTok.",
   "Der Beitragstext ist öffentlich nicht abrufbar. Du kannst den Rezepttext direkt einfügen.": "Keterangan postingan tidak dapat diakses secara publik. Kamu bisa langsung menempelkan teks resep.",
-  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "Keterangan postingan tidak berisi resep lengkap dengan bahan dan langkah memasak."
+  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "Keterangan postingan tidak berisi resep lengkap dengan bahan dan langkah memasak.",
+  "Diese Woche verfügbar": "Tersedia minggu ini",
+  "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "Batas mingguan tercapai. Kamu dapat mengimpor lagi mulai Senin pukul 00.00 UTC.",
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maksimal 70 impor AI per minggu. Batas mingguan diatur ulang setiap Senin pukul 00.00 UTC. Hanya draf yang berhasil dibuat yang dihitung. Percobaan ulang otomatis tidak dikenai biaya."
 }

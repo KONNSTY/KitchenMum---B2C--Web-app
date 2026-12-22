@@ -53,7 +53,7 @@ export default function ImportPage() {
         .then((value) => {
           if (signal.aborted) return;
           setBalance(value);
-          const reset = Math.min(Date.parse(value.dailyReset), Date.parse(value.periodEnd ?? value.dailyReset));
+          const reset = Math.min(Date.parse(value.weeklyReset), Date.parse(value.periodEnd ?? value.weeklyReset));
           timer = setTimeout(refresh, Math.max(30000, reset - Date.now() + 1000));
         })
         .catch(() => { if (!signal.aborted) setBalance(null); });
@@ -229,11 +229,11 @@ export default function ImportPage() {
             <div className="import-balance" role="status">
               {balance && <>
                 <strong>{t("KI-Importe übrig")} · {balance.remaining} / {balance.limit}</strong>
-                <span>{t("Heute verfügbar")} · {balance.available}</span>
+                <span>{t("Diese Woche verfügbar")} · {balance.available}</span>
                 {balance.periodEnd && <small>{t("Bis")} {new Date(balance.periodEnd).toLocaleDateString(language)}</small>}
                 {balance.available === 0 && <p>{t(balance.remaining === 0
                   ? "Deine KI-Importe sind aufgebraucht."
-                  : "Tageslimit erreicht. Ab 00:00 UTC kannst du wieder importieren.")}</p>}
+                  : "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.")}</p>}
               </>}
               <small>{t(IMPORT_RULES)} <Link href="/app/plan">{t("Abo & Vorteile")}</Link></small>
             </div>

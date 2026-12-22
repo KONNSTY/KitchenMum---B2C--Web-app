@@ -633,5 +633,8 @@
   "Ein Beitragslink benötigt den KI-Import.": "Un lien de publication nécessite l’import par IA.",
   "Füge einen öffentlichen Instagram- oder TikTok-Beitragslink ein.": "Colle le lien d’une publication publique Instagram ou TikTok.",
   "Der Beitragstext ist öffentlich nicht abrufbar. Du kannst den Rezepttext direkt einfügen.": "La légende n’est pas accessible publiquement. Tu peux coller directement le texte de la recette.",
-  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "La légende ne contient pas de recette complète avec ingrédients et préparation."
+  "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "La légende ne contient pas de recette complète avec ingrédients et préparation.",
+  "Diese Woche verfügbar": "Disponible cette semaine",
+  "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "Limite hebdomadaire atteinte. Tu pourras de nouveau importer lundi à 00 h 00 UTC.",
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maximum de 70 importations avec l’IA par semaine. La limite se réinitialise le lundi à 00 h 00 UTC. Seuls les brouillons générés avec succès sont comptabilisés. Les nouvelles tentatives automatiques sont gratuites."
 }
