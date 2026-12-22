@@ -636,5 +636,13 @@
   "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "投稿文に材料と調理手順がそろったレシピがありません。",
   "Diese Woche verfügbar": "今週利用可能",
   "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "週間上限に達しました。月曜日の00:00 UTCから再びインポートできます。",
-  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "AIインポートは週に最大70件です。上限は毎週月曜日の00:00 UTCにリセットされます。正常に作成された下書きのみがカウントされ、自動再試行は無料です。"
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "AIインポートは週に最大70件です。上限は毎週月曜日の00:00 UTCにリセットされます。正常に作成された下書きのみがカウントされ、自動再試行は無料です。",
+  "App ansehen": "アプリを見る",
+  "Plus Testabo": "Plusお試しプラン",
+  "Entdecke die Funktionen von KitchenMum. Für deine eigenen Rezepte brauchst du ein Konto.": "KitchenMumの機能をご覧ください。自分のレシピにはアカウントが必要です。",
+  "KitchenMum Plus Testabo": "KitchenMum Plusお試しプラン",
+  "Hilfezentrum": "ヘルプセンター",
+  "Deine Rezepte konnten nicht geladen werden.": "レシピを読み込めませんでした。",
+  "Erneut versuchen": "再試行",
+  "Deine Rezepte werden geladen …": "レシピを読み込み中 …"
 }

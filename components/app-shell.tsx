@@ -25,6 +25,7 @@ import { auth } from "@/lib/firebase";
 import { closedPilot, closePilotSession } from "@/lib/api";
 import { FREE_CREDIT_NOTICE, PLUS_CREDIT_NOTICE, PLUS_INTRO_PRICE, PLUS_RENEWAL_NOTICE } from "@/lib/billing";
 import { useAuth } from "@/lib/contexts/auth-context";
+import { useRecipes } from "@/lib/contexts/recipe-context";
 
 const mainLinks = [
   { href: "/app", label: "Übersicht", icon: Home },
@@ -85,6 +86,9 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading } = useAuth();
+  const { ready: recipesReady, loadFailed, retryLoad } = useRecipes();
+  const recipeView = pathname === "/app" || pathname === "/app/favorites"
+    || pathname === "/app/recipes" || pathname.startsWith("/app/recipes/");
   useEffect(() => {
     if (closedPilot && !loading && (!user || !user.emailVerified)) router.replace("/login");
   }, [loading, user, router]);
@@ -256,7 +260,14 @@ export function AppShell({
             </Link>
           </div>
         </header>
-        {children}
+        {recipeView && loadFailed ? (
+          <div className="page-content">
+            <p role="alert">{t("Deine Rezepte konnten nicht geladen werden.")}</p>
+            <button type="button" className="btn-secondary" onClick={retryLoad}>{t("Erneut versuchen")}</button>
+          </div>
+        ) : recipeView && !recipesReady ? (
+          <div className="page-content"><p role="status">{t("Deine Rezepte werden geladen …")}</p></div>
+        ) : children}
       </main>
       <nav className="mobile-nav">
         <NavLinks mobile />

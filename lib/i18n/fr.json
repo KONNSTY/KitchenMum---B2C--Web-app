@@ -636,5 +636,13 @@
   "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "La légende ne contient pas de recette complète avec ingrédients et préparation.",
   "Diese Woche verfügbar": "Disponible cette semaine",
   "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "Limite hebdomadaire atteinte. Tu pourras de nouveau importer lundi à 00 h 00 UTC.",
-  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maximum de 70 importations avec l’IA par semaine. La limite se réinitialise le lundi à 00 h 00 UTC. Seuls les brouillons générés avec succès sont comptabilisés. Les nouvelles tentatives automatiques sont gratuites."
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maximum de 70 importations avec l’IA par semaine. La limite se réinitialise le lundi à 00 h 00 UTC. Seuls les brouillons générés avec succès sont comptabilisés. Les nouvelles tentatives automatiques sont gratuites.",
+  "App ansehen": "Voir l’application",
+  "Plus Testabo": "Abonnement d’essai Plus",
+  "Entdecke die Funktionen von KitchenMum. Für deine eigenen Rezepte brauchst du ein Konto.": "Découvrez les fonctionnalités de KitchenMum. Un compte est nécessaire pour vos propres recettes.",
+  "KitchenMum Plus Testabo": "Abonnement d’essai KitchenMum Plus",
+  "Hilfezentrum": "Centre d’aide",
+  "Deine Rezepte konnten nicht geladen werden.": "Impossible de charger vos recettes.",
+  "Erneut versuchen": "Réessayer",
+  "Deine Rezepte werden geladen …": "Chargement de vos recettes …"
 }

@@ -17,7 +17,7 @@ import { apiRequest, closedPilot, pilotAi } from "@/lib/api";
 import { recipeDraftFromText } from "@/lib/services/text-recipe-import";
 import { useAuth } from "@/lib/contexts/auth-context";
 import { useRecipes } from "@/lib/contexts/recipe-context";
-import { IMPORT_RULES, type ImportBalance } from "@/lib/billing";
+import { creditRefreshDelay, IMPORT_RULES, type ImportBalance } from "@/lib/billing";
 import type { RecipeDraft } from "@/lib/types";
 
 const exampleSource = "Cremige Zitronen-Orzo-Pfanne\n\n250 g Orzo\n1 Schalotte\n700 ml Gemüsebrühe\n1 Bio-Zitrone\n100 g Babyspinat\n60 g Parmesan\n\n1. Schalotte fein würfeln und in Olivenöl glasig dünsten.\n2. Orzo und Brühe zugeben und unter Rühren garen.\n3. Spinat und Parmesan unterheben und abschmecken.";
@@ -53,10 +53,11 @@ export default function ImportPage() {
         .then((value) => {
           if (signal.aborted) return;
           setBalance(value);
-          const reset = Math.min(Date.parse(value.weeklyReset), Date.parse(value.periodEnd ?? value.weeklyReset));
-          timer = setTimeout(refresh, Math.max(30000, reset - Date.now() + 1000));
+          timer = setTimeout(refresh, creditRefreshDelay(value));
         })
-        .catch(() => { if (!signal.aborted) setBalance(null); });
+        .catch(() => {
+          if (!signal.aborted) { setBalance(null); timer = setTimeout(refresh, 60_000); }
+        });
     };
     refresh();
     window.addEventListener("focus", refresh);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { BodyReadError, readBoundedBody } from "@/lib/server/request-body";
 
 export async function POST(request: NextRequest) {
   const base = process.env.KITCHENMUM_API_URL;
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
     const response = await fetch(`${base.replace(/\/$/, "")}/api/v1/contract-notices`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: await request.text(),
+      body: await readBoundedBody(request, 8192),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });
@@ -21,7 +22,8 @@ export async function POST(request: NextRequest) {
     const { receipt } = await response.json();
     if (typeof receipt !== "string") throw new Error("Missing receipt");
     return NextResponse.json({ receipt }, { status: 201, headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    if (error instanceof BodyReadError) return new NextResponse(null, { status: error.status });
     return new NextResponse(null, { status: 502 });
   }
 }

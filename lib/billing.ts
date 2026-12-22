@@ -36,3 +36,13 @@ export type ImportBalance = {
   weeklyReset: string;
   photoImportEnabled?: boolean;
 };
+
+
+// Avoid a tight refresh loop if an older API replies without the new field,
+// or if a reset timestamp is malformed during a rolling deployment.
+export function creditRefreshDelay(balance: ImportBalance, now = Date.now()): number {
+  const weekReset = Date.parse(balance.weeklyReset);
+  const periodEnd = balance.periodEnd ? Date.parse(balance.periodEnd) : weekReset;
+  const reset = Math.min(weekReset, periodEnd);
+  return Number.isFinite(reset) ? Math.max(30_000, reset - now + 1_000) : 60_000;
+}

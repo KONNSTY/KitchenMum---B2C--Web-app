@@ -1,43 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { BodyReadError, readBoundedBody } from "@/lib/server/request-body";
 
 const allowedMethods = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
 const allowedRoutes = [/^profile$/, /^consents\/terms$/, /^recipes$/, /^recipes\/[0-9a-f-]{36}$/, /^recipes\/[0-9a-f-]{36}\/favorite$/, /^preferences$/, /^subscription$/, /^billing\/(checkout|portal|cancel)$/, /^ai\/(recipes\/(extract|photo)|credits)$/, /^mail\/(verification|preferences|security-event)$/, /^account$/];
 
 let pendingPhotoUploads = 0;
-
-async function readBody(request: NextRequest, limit: number) {
-  const length = request.headers.get("content-length");
-  if (length && Number(length) > limit) {
-    return NextResponse.json({ detail: "Anfrage ist zu groß" }, { status: 413 });
-  }
-  if (!request.body) return undefined;
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    void reader.cancel().catch(() => {});
-  }, 12_000);
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (timedOut) return NextResponse.json({ detail: "Anfrage hat zu lange gedauert" }, { status: 408 });
-      if (done) return Buffer.concat(chunks, size);
-      size += value.byteLength;
-      if (size > limit) {
-        void reader.cancel().catch(() => {});
-        return NextResponse.json({ detail: "Anfrage ist zu groß" }, { status: 413 });
-      }
-      chunks.push(value);
-    }
-  } catch {
-    return NextResponse.json({ detail: "Anfrage konnte nicht gelesen werden" }, { status: 400 });
-  } finally {
-    clearTimeout(timer);
-    reader.releaseLock();
-  }
-}
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
@@ -73,8 +40,9 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     : 15_000;
   if (photo) pendingPhotoUploads++;
   try {
-    const body = request.method === "GET" ? undefined : await readBody(request, photo ? 4 * 1024 * 1024 : 1_000_000);
-    if (body instanceof NextResponse) return body;
+    const body = request.method !== "GET" && request.body
+      ? await readBoundedBody(request, photo ? 4 * 1024 * 1024 : 1_000_000)
+      : undefined;
     const url = new URL(`${baseUrl.replace(/\/$/, "")}/api/v1/${apiPath}`);
     const language = request.nextUrl.searchParams.get("language");
     if (photo && language) url.searchParams.set("language", language);
@@ -101,7 +69,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       response.headers.set("Set-Cookie", setCookie);
     }
     return response;
-  } catch {
+  } catch (error) {
+    if (error instanceof BodyReadError) return NextResponse.json({ detail: error.message }, { status: error.status });
     return NextResponse.json({ detail: "KitchenMum-API ist nicht erreichbar" }, { status: 502 });
   } finally {
     if (photo) pendingPhotoUploads--;

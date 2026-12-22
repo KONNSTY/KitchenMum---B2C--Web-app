@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { BodyReadError, readBoundedBody } from "@/lib/server/request-body";
 
 export async function POST(request: NextRequest) {
   const baseUrl = process.env.KITCHENMUM_API_URL;
   if (!baseUrl) return NextResponse.json({ detail: "API ist nicht konfiguriert" }, { status: 503 });
-  const body = await request.text();
-  if (body.length > 2_000) return NextResponse.json({ detail: "Anfrage ist zu groß" }, { status: 413 });
   try {
+    const body = await readBoundedBody(request, 2_000);
     const response = await fetch(`${baseUrl.replace(/\/$/, "")}/api/v1/mail/password-reset`, {
       method: "POST",
       headers: {
@@ -19,7 +19,8 @@ export async function POST(request: NextRequest) {
       status: response.status,
       headers: { "Content-Type": response.headers.get("content-type") || "application/json" },
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof BodyReadError) return NextResponse.json({ detail: error.message }, { status: error.status });
     return NextResponse.json({ detail: "KitchenMum-API ist nicht erreichbar" }, { status: 502 });
   }
 }

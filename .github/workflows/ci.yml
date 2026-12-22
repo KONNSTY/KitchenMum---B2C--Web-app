@@ -25,16 +25,33 @@ jobs:
       - run: cp .env.example .env.local
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: node --test tests/languages.test.mjs tests/request-body.test.mjs tests/import-balance.test.mjs
       - run: pnpm build
 
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: kitchenmum_test
+          POSTGRES_PASSWORD: local_ci_only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v7
         with:
           version: "0.9.18"
       - run: uv sync --project backend --group dev --frozen
-      - run: uv run --project backend --group dev python -m pytest -q
+      - run: uv run --group dev python -m pytest -q
+        working-directory: backend
+        env:
+          KITCHENMUM_TEST_DB: postgresql://postgres:local_ci_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/kitchenmum_test
       - run: uv run --project backend python -m compileall -q backend

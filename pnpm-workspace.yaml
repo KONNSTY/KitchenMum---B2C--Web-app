@@ -3,3 +3,6 @@ allowBuilds:
   protobufjs: set this to true or false
 minimumReleaseAgeExclude:
   - lucide-react@1.75.0
+
+overrides:
+  websocket-driver: 0.8.3
