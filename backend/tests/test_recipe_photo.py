@@ -107,3 +107,19 @@ def test_approved_photo_import_preserves_language_and_sanitizes_draft(photo_clie
     assert "Español" in upstream.await_args_list[1].args[3]
     assert upstream.await_args_list[0].args[2] == upstream.await_args_list[1].args[2]
     assert settlements == [True]
+
+
+@pytest.mark.parametrize("failure", [
+    TimeoutError(),
+    completion({"title": "Incomplete draft"}, reason="length"),
+    completion({"title": "Incomplete draft"}),
+])
+def test_recipe_provider_failure_releases_photo_credit(photo_client, monkeypatch, failure):
+    upstream = AsyncMock(side_effect=[completion(SAFE), failure])
+    monkeypatch.setattr(recipe_photo, "photo_completion", upstream)
+    client, settlements = photo_client
+    response = client.post("/api/v1/ai/recipes/photo",
+                           headers={"Content-Type": "image/png"}, content=png())
+    assert response.status_code == 503
+    assert upstream.await_count == 2
+    assert settlements == [False]

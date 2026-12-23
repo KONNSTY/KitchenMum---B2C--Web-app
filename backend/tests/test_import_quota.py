@@ -11,6 +11,7 @@ import httpx
 import psycopg
 import pytest
 from fastapi import HTTPException
+from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -24,8 +25,9 @@ def database():
         pytest.skip("Requires a disposable PostgreSQL cluster")
     with psycopg.connect(dsn, autocommit=True) as db:
         assert not db.execute("SELECT to_regnamespace('app')").fetchone()[0]
-        db.execute("""CREATE ROLE kitchenmum_app LOGIN;
-            CREATE SCHEMA app;
+        password = uuid4().hex
+        db.execute(sql.SQL("CREATE ROLE kitchenmum_app LOGIN PASSWORD {}").format(sql.Literal(password)))
+        db.execute("""CREATE SCHEMA app;
             CREATE TABLE app.profiles(user_id text PRIMARY KEY);
             CREATE TABLE app.subscriptions(user_id text PRIMARY KEY, provider text DEFAULT 'stripe',
                 plan_key text DEFAULT 'plus_monthly', status text, current_period_start timestamptz,
@@ -34,7 +36,7 @@ def database():
             GRANT SELECT ON app.subscriptions TO kitchenmum_app""")
         try:
             db.execute((Path(__file__).parents[2] / "database/migrations/016_ai_imports.sql").read_text())
-            with ConnectionPool(dsn, kwargs={"user": "kitchenmum_app", "row_factory": dict_row}) as pool:
+            with ConnectionPool(dsn, kwargs={"user": "kitchenmum_app", "password": password, "row_factory": dict_row}) as pool:
                 yield db, pool
         finally:
             db.execute("ROLLBACK")

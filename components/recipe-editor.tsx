@@ -1,10 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/components/language";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowLeft, ImagePlus, Save } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { recipeImageSource } from "@/lib/recipe-media";
 import {
   RECIPE_CATEGORIES,
   type RecipeCategory,
@@ -23,11 +24,14 @@ export function RecipeEditor({
   const { t } = useLanguage();
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const saveLock = useRef(false);
   const hasImportedImage = draft.image.startsWith("data:image/webp;base64,");
   const set = <K extends keyof RecipeDraft>(key: K, value: RecipeDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (saveLock.current) return;
     if (
       !draft.title.trim() ||
       !draft.ingredients.some((line) => line.trim()) ||
@@ -39,12 +43,21 @@ export function RecipeEditor({
       return;
     }
     setError("");
-    void Promise.resolve(onSave({
-      ...draft,
-      title: draft.title.trim(),
-      ingredients: draft.ingredients.map((s) => s.trim()).filter(Boolean),
-      steps: draft.steps.map((s) => s.trim()).filter(Boolean),
-    })).catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Das Rezept konnte nicht gespeichert werden."));
+    saveLock.current = true;
+    setSaving(true);
+    try {
+      await onSave({
+        ...draft,
+        title: draft.title.trim(),
+        ingredients: draft.ingredients.map((s) => s.trim()).filter(Boolean),
+        steps: draft.steps.map((s) => s.trim()).filter(Boolean),
+      });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Das Rezept konnte nicht gespeichert werden.");
+    } finally {
+      saveLock.current = false;
+      setSaving(false);
+    }
   };
   return (
     <form onSubmit={submit} className="editor-layout">
@@ -205,7 +218,7 @@ export function RecipeEditor({
           <h3>{t("Rezeptfoto")}</h3>
           <div className="photo-preview">
             <Image
-              src={draft.image}
+              src={recipeImageSource(draft.image)}
               alt={t("Vorschau des Rezeptfotos")}
               width={560}
               height={310}
@@ -229,7 +242,7 @@ export function RecipeEditor({
           </p>
         </section>
         <div className="editor-sticky-actions">
-          <button type="submit" className="btn-primary btn-full">
+          <button type="submit" className="btn-primary btn-full" disabled={saving} aria-busy={saving}>
             <Save size={16} />
             {t(saveLabel)}
           </button>

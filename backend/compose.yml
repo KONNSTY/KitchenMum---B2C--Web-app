@@ -11,7 +11,10 @@ x-mail-environment: &mail-environment
 
 services:
   api:
-    build: .
+    build:
+      context: .
+      args:
+        VCS_REF: ${VCS_REF:-unknown}
     container_name: kitchenmum-api
     restart: unless-stopped
     environment:
@@ -58,7 +61,10 @@ services:
       retries: 5
 
   mail_worker:
-    build: .
+    build:
+      context: .
+      args:
+        VCS_REF: ${VCS_REF:-unknown}
     container_name: kitchenmum-mail-worker
     restart: unless-stopped
     command: ["python", "-m", "kitchenmum.mail_worker"]
@@ -73,7 +79,10 @@ services:
       - kitchenmum_api_outbound
 
   billing_reconciliation_worker:
-    build: .
+    build:
+      context: .
+      args:
+        VCS_REF: ${VCS_REF:-unknown}
     container_name: kitchenmum-billing-reconciliation
     restart: unless-stopped
     command: ["python", "-m", "kitchenmum.billing_reconcile"]

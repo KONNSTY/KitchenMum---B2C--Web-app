@@ -282,3 +282,51 @@ def test_instagram_thumbnail_is_stored_as_small_webp(monkeypatch):
     assert asyncio.run(ai.recipe_link.download_thumbnail(
         "https://cdninstagram.com.example.org/recipe.jpg", post
     )) == ""
+
+
+@pytest.mark.parametrize("status", [403, 404, 410])
+def test_unreadable_social_post_does_not_consume_credit(monkeypatch, status):
+
+    settled = []
+    calls = []
+    monkeypatch.setattr(ai.import_quota, "settle", lambda *args: settled.append(args))
+    monkeypatch.setattr(ai, "PILOT_ENABLED", True)
+    monkeypatch.setattr(ai, "AZURE_AI_CHAT_COMPLETIONS_URL", "https://foundry.example/test")
+    monkeypatch.setattr(ai, "AZURE_AI_API_KEY", "example")
+    link = "https://www.tiktok.com/@cook/video/12345"
+
+    def transport(request):
+        calls.append(str(request.url))
+        assert request.method == "GET"
+        return httpx.Response(status, headers={"Content-Type": "text/html"})
+
+    # extract_recipe() and read_post() use different clients. Keep their contexts
+    # independent and ensure the model is never contacted.
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(ai.httpx, "AsyncClient",
+                        lambda **_: client_class(transport=httpx.MockTransport(transport)))
+    with pytest.raises(ai.HTTPException) as error:
+        asyncio.run(ai.extract_recipe(ai.RecipeExtractionRequest(text=link), SimpleNamespace(uid="test")))
+    assert error.value.status_code == 422
+    assert error.value.detail == ai.recipe_link.UNREADABLE_POST
+    assert calls == [link]
+    assert settled == [("test", "test", False)]
+
+
+def test_oversized_social_page_does_not_parse_partial_caption(monkeypatch):
+    url = "https://www.tiktok.com/@cook/video/12345"
+    monkeypatch.setattr(ai.recipe_link, "MAX_PAGE_BYTES", 128)
+
+    class OversizedPage(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b'<meta property="og:description" content="Partial recipe">'
+            yield b"x" * 128
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(
+        lambda _: httpx.Response(200, headers={"Content-Type": "text/html"}, stream=OversizedPage())
+    ))
+    monkeypatch.setattr(ai.recipe_link.httpx, "AsyncClient", lambda **_: client)
+    with pytest.raises(ai.HTTPException) as error:
+        asyncio.run(ai.recipe_link.read_post(url))
+    assert error.value.status_code == 422
+    assert error.value.detail == ai.recipe_link.UNREADABLE_POST

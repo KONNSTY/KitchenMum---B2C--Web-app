@@ -2,6 +2,7 @@
 
 import { useLanguage } from "@/components/language";
 import Image from "next/image";
+import { recipeImageSource, recipeSourceLink } from "@/lib/recipe-media";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -39,6 +40,7 @@ export default function RecipeDetailPage() {
         </div>
       </div>
     );
+  const sourceLink = recipeSourceLink(recipe.sourceUrl);
   const onDelete = async () => {
     if (window.confirm(t("„XXX“ wirklich löschen?").replace("XXX", () => recipe.title))) {
       await deleteRecipe(recipe.id);
@@ -55,7 +57,7 @@ export default function RecipeDetailPage() {
       </Link>
       <div className="detail-hero">
         <Image
-          src={recipe.image}
+          src={recipeImageSource(recipe.image)}
           alt={recipe.title}
           fill
           priority
@@ -170,10 +172,10 @@ export default function RecipeDetailPage() {
           </div>
         </section>
       </div>
-      {recipe.sourceUrl && (
+      {sourceLink && (
         <div className="source-line">
           {t("Quelle:")}{" "}
-          <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">
+          <a href={sourceLink} target="_blank" rel="noreferrer">
             {t("Instagram-Beitrag ↗")}
           </a>
         </div>
