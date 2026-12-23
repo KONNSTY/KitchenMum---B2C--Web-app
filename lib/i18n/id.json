@@ -644,5 +644,20 @@
   "Hilfezentrum": "Pusat bantuan",
   "Deine Rezepte konnten nicht geladen werden.": "Resep Anda tidak dapat dimuat.",
   "Erneut versuchen": "Coba lagi",
-  "Deine Rezepte werden geladen …": "Memuat resep Anda …"
+  "Deine Rezepte werden geladen …": "Memuat resep Anda …",
+  "Der KI-Import ist für den Testbetrieb deaktiviert": "Impor AI dinonaktifkan untuk uji coba.",
+  "Der Fotoimport ist derzeit nicht verfügbar": "Impor foto saat ini tidak tersedia.",
+  "Der Fotoimport ist ausgelastet. Bitte versuche es gleich erneut": "Impor foto sedang sibuk. Silakan coba lagi sebentar lagi.",
+  "Das Foto konnte für den Rezeptimport nicht freigegeben werden": "Foto tidak dapat disetujui untuk impor resep.",
+  "Das Foto zeigt kein erkennbares Essen, keine Zutaten und kein lesbares Rezept": "Foto tidak menampilkan makanan atau bahan yang dapat dikenali maupun resep yang dapat dibaca.",
+  "Ungültige Modellkonfiguration": "Konfigurasi model tidak valid.",
+  "Das Modell für Plus ist noch nicht freigegeben": "Model untuk Plus belum disetujui.",
+  "Die Bildprüfung oder Rezepterkennung ist gerade nicht verfügbar": "Pemeriksaan gambar atau pengenalan resep sedang tidak tersedia.",
+  "Ungültige Bildanfrage": "Permintaan gambar tidak valid.",
+  "Das Foto darf höchstens 4 MiB groß sein": "Ukuran foto maksimal 4 MiB.",
+  "Das Foto wurde zu langsam übertragen": "Pengiriman foto terlalu lambat.",
+  "Die Übertragung des Fotos wurde unterbrochen": "Pengiriman foto terputus.",
+  "Das Foto hat zu viele Pixel": "Foto memiliki terlalu banyak piksel.",
+  "Die Datei konnte nicht als gültiges Bild gelesen werden": "Berkas tidak dapat dibaca sebagai gambar yang valid.",
+  "Bitte wähle ein einzelnes Bild mit mindestens 64 × 64 Pixeln": "Pilih satu gambar berukuran minimal 64 × 64 piksel."
 }

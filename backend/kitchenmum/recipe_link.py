@@ -194,10 +194,18 @@ async def read_post(url: str) -> tuple[str, str, str]:
                     if not instagram and not re.search(r"/(?:video|photo)/[0-9]+$", url):
                         break
                     page = bytearray()
+                    oversized = False
                     async for chunk in response.aiter_raw(chunk_size=8192):
                         if len(page) + len(chunk) > MAX_PAGE_BYTES:
+                            oversized = True
                             break
                         page.extend(chunk)
+                    if oversized:
+                        # Parsing just the prefix could present an incomplete recipe.
+                        if embedded:
+                            embedded = False
+                            continue
+                        break
                     parser = PostCaption()
                     parser.feed(page.decode("utf-8", errors="replace"))
                     parser.close()

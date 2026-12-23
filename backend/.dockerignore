@@ -1,0 +1,19 @@
+# Include only runtime source and dependency metadata in the build context.
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!main.py
+!kitchenmum/
+!kitchenmum/**
+**/__pycache__/
+**/*.py[cod]
+**/.env*
+**/*.pem
+**/*.key
+**/*credentials*.json
+**/*secret*.json
+**/*service-account*.json
+**/.secrets/
+**/secrets/
+**/credentials/

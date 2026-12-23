@@ -644,5 +644,20 @@
   "Hilfezentrum": "ヘルプセンター",
   "Deine Rezepte konnten nicht geladen werden.": "レシピを読み込めませんでした。",
   "Erneut versuchen": "再試行",
-  "Deine Rezepte werden geladen …": "レシピを読み込み中 …"
+  "Deine Rezepte werden geladen …": "レシピを読み込み中 …",
+  "Der KI-Import ist für den Testbetrieb deaktiviert": "テスト運用ではAIインポートが無効になっています。",
+  "Der Fotoimport ist derzeit nicht verfügbar": "現在、写真のインポートは利用できません。",
+  "Der Fotoimport ist ausgelastet. Bitte versuche es gleich erneut": "写真のインポートが混み合っています。少し待ってからもう一度お試しください。",
+  "Das Foto konnte für den Rezeptimport nicht freigegeben werden": "この写真はレシピのインポートに使用できませんでした。",
+  "Das Foto zeigt kein erkennbares Essen, keine Zutaten und kein lesbares Rezept": "写真から料理や食材、または読めるレシピを確認できませんでした。",
+  "Ungültige Modellkonfiguration": "モデルの設定が無効です。",
+  "Das Modell für Plus ist noch nicht freigegeben": "Plus用のモデルはまだ承認されていません。",
+  "Die Bildprüfung oder Rezepterkennung ist gerade nicht verfügbar": "画像の確認またはレシピの認識は現在利用できません。",
+  "Ungültige Bildanfrage": "画像リクエストが無効です。",
+  "Das Foto darf höchstens 4 MiB groß sein": "写真のサイズは最大4 MiBです。",
+  "Das Foto wurde zu langsam übertragen": "写真のアップロードに時間がかかりすぎました。",
+  "Die Übertragung des Fotos wurde unterbrochen": "写真のアップロードが中断されました。",
+  "Das Foto hat zu viele Pixel": "写真の画素数が多すぎます。",
+  "Die Datei konnte nicht als gültiges Bild gelesen werden": "有効な画像としてファイルを読み込めませんでした。",
+  "Bitte wähle ein einzelnes Bild mit mindestens 64 × 64 Pixeln": "64 × 64ピクセル以上の画像を1枚選んでください。"
 }

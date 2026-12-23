@@ -1,4 +1,4 @@
-"""Run from the repo with backend dependencies and pgserver 0.1.4. No live services."""
+"""Run with pgserver locally, or against the disposable GitHub Actions PostgreSQL service."""
 import asyncio
 import os
 import re
@@ -10,16 +10,20 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx
-import pgserver
 import psycopg
-from psycopg.conninfo import make_conninfo
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
 
-def prepare_database(connection):
+def prepare_database(connection, password=None):
+    if connection.execute("SELECT to_regnamespace('app')").fetchone()[0] is not None:
+        raise RuntimeError("Release test requires a fresh disposable database")
     connection.execute("CREATE ROLE kitchenmum_app LOGIN; CREATE ROLE kitchenmum_worker; CREATE ROLE kitchenmum_billing_worker")
+    if password is not None:
+        connection.execute(sql.SQL("ALTER ROLE kitchenmum_app PASSWORD {}").format(sql.Literal(password)))
     database = ROOT / "database"
     connection.execute((database / "init/01-schema.sql").read_text())
     # The fresh schema includes the historical upgrades through 007.
@@ -27,8 +31,8 @@ def prepare_database(connection):
         if int(migration.name.split("_")[0]) >= 8:
             connection.execute(migration.read_text())
     for case in sorted((database / "tests").glob("*.sql")):
-        sql = case.read_text().removeprefix(r"\set ON_ERROR_STOP on")
-        connection.execute(sql)
+        statement = case.read_text().removeprefix(r"\set ON_ERROR_STOP on")
+        connection.execute(statement)
         print(case.name, "passed")
 
 
@@ -65,6 +69,12 @@ async def exercise_api():
         assert result.status_code == 201
         path = "recipes/" + result.json()["id"]
         assert (await client.get("recipes")).json()[0]["title"] == recipe["title"]
+        # A second account must neither see nor mutate the first account's recipe.
+        # Test the actual app role and RLS under the first user's transaction too.
+        with core.get_pool().connection() as db, db.transaction():
+            db.execute("SELECT set_config('app.user_id', 'other-test-user', true)")
+            assert not db.execute("SELECT id FROM app.recipes WHERE id=%s", (result.json()["id"],)).fetchone()
+            assert db.execute("DELETE FROM app.recipes WHERE id=%s", (result.json()["id"],)).rowcount == 0
         assert (await client.patch(path + "/favorite")).is_success
         assert (await client.delete(path)).is_success
         assert (await client.get("recipes")).json() == []
@@ -73,13 +83,30 @@ async def exercise_api():
         print("Pilot, consent, profile, recipes and logout passed")
 
 
-if __name__ == "__main__":
-    server = pgserver.get_server(Path(tempfile.mkdtemp()), cleanup_mode="delete")
-    with psycopg.connect(server.get_uri(), autocommit=True) as conn:
-        prepare_database(conn)
+def run_release_checks(admin_dsn, password=None):
+    with psycopg.connect(admin_dsn, autocommit=True) as conn:
+        prepare_database(conn, password=password)
+    app_options = {"user": "kitchenmum_app"}
+    if password is not None:
+        app_options["password"] = password
     os.environ.update(
-        DATABASE_URL=make_conninfo(server.get_uri(), user="kitchenmum_app"),
+        DATABASE_URL=make_conninfo(admin_dsn, **app_options),
         FIREBASE_PROJECT_ID="demo-kitchenmum", RATE_LIMIT_HASH_KEY=secrets.token_hex(),
         KITCHENMUM_CLOSED_PILOT="true", KITCHENMUM_PILOT_EMAILS="qa@example.com",
     )
     asyncio.run(exercise_api())
+
+if __name__ == "__main__":
+    ci_dsn = os.getenv("KITCHENMUM_RELEASE_TEST_DB")
+    if ci_dsn:
+        # Never allow this schema-creating test against a real deployment.
+        options = conninfo_to_dict(ci_dsn)
+        if (os.getenv("GITHUB_ACTIONS") != "true" or options.get("host") != "127.0.0.1"
+                or options.get("dbname") != "kitchenmum_test"
+                or options.get("user") != "postgres"):
+            raise RuntimeError("Release database must be the disposable GitHub Actions test service")
+        run_release_checks(ci_dsn, password=secrets.token_urlsafe(24))
+    else:
+        import pgserver
+        server = pgserver.get_server(Path(tempfile.mkdtemp()), cleanup_mode="delete")
+        run_release_checks(server.get_uri())

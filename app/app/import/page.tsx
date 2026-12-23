@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/language";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Camera,
@@ -36,9 +36,9 @@ export default function ImportPage() {
   const [draft, setDraft] = useState<RecipeDraft | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  // Discard an in-flight response if the target language changes.
-  const [pending, setPending] = useState<AbortController | null>(null);
-  const loading = pending !== null;
+  // The ref prevents two invocations before React renders the disabled controls.
+  const pendingRequest = useRef<AbortController | null>(null);
+  const [loading, setLoading] = useState(false);
   const [balance, setBalance] = useState<ImportBalance | null>(null);
   useEffect(() => {
     if (!user || !offerAi || loading) return;
@@ -67,12 +67,14 @@ export default function ImportPage() {
       window.removeEventListener("focus", refresh);
     };
   }, [user, offerAi, loading, draft]);
-  useEffect(() => () => pending?.abort(), [language, pending]);
+  useEffect(() => () => {
+    pendingRequest.current?.abort();
+  }, [language]);
   const isLink = linkOnly.test(text.trim());
   const canImportLink = offerAi && !loading && balance?.available !== 0;
 
   const generate = async (useAi: boolean, image?: File, input = text) => {
-    if (loading) return;
+    if (pendingRequest.current) return;
     if (!user) {
       setError("Bitte melde dich zuerst an.");
       return;
@@ -95,7 +97,8 @@ export default function ImportPage() {
       return;
     }
     const controller = new AbortController();
-    setPending(controller);
+    pendingRequest.current = controller;
+    setLoading(true);
     try {
       const result = await apiRequest<RecipeDraft>(
         user,
@@ -117,7 +120,10 @@ export default function ImportPage() {
         reason instanceof Error ? reason.message : "Der Entwurf konnte gerade nicht erstellt werden. Bitte versuche es erneut.",
       );
     } finally {
-      setPending(null);
+      if (pendingRequest.current === controller) {
+        pendingRequest.current = null;
+        setLoading(false);
+      }
     }
   };
   const paste = async () => {

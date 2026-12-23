@@ -4,6 +4,7 @@ import { useLanguage } from "@/components/language";
 import { useEffect, useState } from "react";
 import { Check, Clock3, Flame, Heart, Users, Utensils } from "lucide-react";
 import Image from "next/image";
+import { recipeImageSource } from "@/lib/recipe-media";
 import Link from "next/link";
 import type { Recipe } from "@/lib/types";
 import { useRecipes } from "@/lib/contexts/recipe-context";
@@ -49,7 +50,7 @@ export function RecipeCard({
       >
         <div className="recipe-image-wrap">
           <Image
-            src={recipe.image}
+            src={recipeImageSource(recipe.image)}
             alt={recipe.title}
             fill
             loading={priority ? "eager" : "lazy"}

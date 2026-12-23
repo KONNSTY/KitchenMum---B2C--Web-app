@@ -18,8 +18,12 @@ The backend `BILLING_CHECKOUT_ENABLED` gate remains authoritative even when the 
 From this directory on the target server:
 
 ```sh
+# From a clean, versioned checkout:
+export VCS_REF="$(git rev-parse HEAD)"
 docker compose --env-file .env build --pull
-docker compose --env-file .env up -d
+docker image inspect "$(docker compose --env-file .env images -q frontend)" \
+  --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}'
+docker compose --env-file .env up -d --no-build
 curl --fail --show-error http://127.0.0.1:3002/
 ```
 

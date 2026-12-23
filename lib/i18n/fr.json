@@ -644,5 +644,20 @@
   "Hilfezentrum": "Centre d’aide",
   "Deine Rezepte konnten nicht geladen werden.": "Impossible de charger vos recettes.",
   "Erneut versuchen": "Réessayer",
-  "Deine Rezepte werden geladen …": "Chargement de vos recettes …"
+  "Deine Rezepte werden geladen …": "Chargement de vos recettes …",
+  "Der KI-Import ist für den Testbetrieb deaktiviert": "L’importation par IA est désactivée pour la phase de test.",
+  "Der Fotoimport ist derzeit nicht verfügbar": "L’importation de photos est actuellement indisponible.",
+  "Der Fotoimport ist ausgelastet. Bitte versuche es gleich erneut": "L’importation de photos est saturée. Réessaie dans un instant.",
+  "Das Foto konnte für den Rezeptimport nicht freigegeben werden": "La photo n’a pas pu être approuvée pour l’importation de recettes.",
+  "Das Foto zeigt kein erkennbares Essen, keine Zutaten und kein lesbares Rezept": "La photo ne montre ni plat, ni ingrédients identifiables, ni recette lisible.",
+  "Ungültige Modellkonfiguration": "Configuration du modèle non valide.",
+  "Das Modell für Plus ist noch nicht freigegeben": "Le modèle pour Plus n’a pas encore été approuvé.",
+  "Die Bildprüfung oder Rezepterkennung ist gerade nicht verfügbar": "La vérification de l’image ou la reconnaissance de la recette est momentanément indisponible.",
+  "Ungültige Bildanfrage": "Requête d’image non valide.",
+  "Das Foto darf höchstens 4 MiB groß sein": "La photo ne doit pas dépasser 4 Mio.",
+  "Das Foto wurde zu langsam übertragen": "Le transfert de la photo a pris trop de temps.",
+  "Die Übertragung des Fotos wurde unterbrochen": "Le transfert de la photo a été interrompu.",
+  "Das Foto hat zu viele Pixel": "La photo contient trop de pixels.",
+  "Die Datei konnte nicht als gültiges Bild gelesen werden": "Le fichier n’a pas pu être lu comme une image valide.",
+  "Bitte wähle ein einzelnes Bild mit mindestens 64 × 64 Pixeln": "Choisis une seule image d’au moins 64 × 64 pixels."
 }

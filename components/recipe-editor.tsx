@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ImagePlus, Save } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { recipeImageSource } from "@/lib/recipe-media";
 import {
   RECIPE_CATEGORIES,
   type RecipeCategory,
@@ -217,7 +218,7 @@ export function RecipeEditor({
           <h3>{t("Rezeptfoto")}</h3>
           <div className="photo-preview">
             <Image
-              src={draft.image}
+              src={recipeImageSource(draft.image)}
               alt={t("Vorschau des Rezeptfotos")}
               width={560}
               height={310}

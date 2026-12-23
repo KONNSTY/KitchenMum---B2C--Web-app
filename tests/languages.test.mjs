@@ -31,3 +31,25 @@ test("Literal UI messages and stored recipe categories are translated", () => {
   }
   for (const key of keys) assert.ok(catalogs.every(catalog => catalog[key]), key);
 });
+
+// Backend errors are passed as dynamic strings through t(error).
+test("Photo and AI import errors are translated", () => {
+  const messages = [
+    "Der KI-Import ist für den Testbetrieb deaktiviert",
+    "Der Fotoimport ist derzeit nicht verfügbar",
+    "Der Fotoimport ist ausgelastet. Bitte versuche es gleich erneut",
+    "Das Foto konnte für den Rezeptimport nicht freigegeben werden",
+    "Das Foto zeigt kein erkennbares Essen, keine Zutaten und kein lesbares Rezept",
+    "Ungültige Modellkonfiguration",
+    "Das Modell für Plus ist noch nicht freigegeben",
+    "Die Bildprüfung oder Rezepterkennung ist gerade nicht verfügbar",
+    "Ungültige Bildanfrage",
+    "Das Foto darf höchstens 4 MiB groß sein",
+    "Das Foto wurde zu langsam übertragen",
+    "Die Übertragung des Fotos wurde unterbrochen",
+    "Das Foto hat zu viele Pixel",
+    "Die Datei konnte nicht als gültiges Bild gelesen werden",
+    "Bitte wähle ein einzelnes Bild mit mindestens 64 × 64 Pixeln"
+  ];
+  for (const message of messages) assert.ok(catalogs.every(catalog => catalog[message]), message);
+});

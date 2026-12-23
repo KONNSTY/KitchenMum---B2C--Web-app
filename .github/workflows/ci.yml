@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 10.18.3
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -25,12 +25,13 @@ jobs:
       - run: cp .env.example .env.local
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: node --test tests/languages.test.mjs tests/request-body.test.mjs tests/import-balance.test.mjs
+      - run: node --test tests/languages.test.mjs tests/request-body.test.mjs tests/import-balance.test.mjs tests/recipe-media.test.mjs
       - run: pnpm build
+      - run: node tests/standalone-smoke.mjs
 
   backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17
@@ -54,4 +55,13 @@ jobs:
         working-directory: backend
         env:
           KITCHENMUM_TEST_DB: postgresql://postgres:local_ci_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/kitchenmum_test
+      - run: uv run --project backend --group dev python tests/release_postgres.py
+        env:
+          KITCHENMUM_RELEASE_TEST_DB: postgresql://postgres:local_ci_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/kitchenmum_test
       - run: uv run --project backend python -m compileall -q backend
+      - name: Build production API from the tested lockfile
+        run: docker build --build-arg VCS_REF="$GITHUB_SHA" -t kitchenmum-api:ci backend
+      - name: Verify runtime dependency and import
+        run: |
+          expected=$(uv run --project backend --group dev python -c 'import requests; print(requests.__version__)')
+          docker run --rm --network none --env EXPECTED_REQUESTS="$expected" kitchenmum-api:ci python -c "import os, main, requests; assert requests.__version__ == os.environ['EXPECTED_REQUESTS']; print('API image import passed')"
