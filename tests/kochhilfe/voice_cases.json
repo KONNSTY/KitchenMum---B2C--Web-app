@@ -1,0 +1,9 @@
+{
+ "de":["Conrad","Wie lange backe ich das Brot mit Deckel und wie lange ohne?", "Sauerteigbrot", ["500 g Mehl","350 ml Wasser","100 g Sauerteig","12 g Salz"], ["Zutaten verkneten und gehen lassen.","Bei 230 °C im Topf 25 Minuten mit Deckel und danach 23 Minuten ohne Deckel backen."],230],
+ "en":["Guy","How much broth do I add and how long do I simmer it?", "Lemon risotto", ["150 g risotto rice","500 ml vegetable broth","1 lemon"], ["Toast the rice.","Gradually add the broth and simmer for 18 minutes.","Add lemon zest."],null],
+ "id":["Ardi","Berapa banyak kecap manis yang harus saya tambahkan dan berapa lama saya harus menggoreng nasinya?", "Nasi goreng", ["400 g nasi putih","2 sdm kecap manis","1 sdm minyak","2 siung bawang putih"], ["Tumis bawang putih dalam minyak.","Masukkan nasi dan kecap manis, lalu goreng selama 4 menit."],null],
+ "ja":["Keita","しょうゆとみりんはそれぞれどのくらい入れますか？", "豆腐の照り焼き", ["木綿豆腐 300 g","しょうゆ 大さじ2","みりん 大さじ1"], ["豆腐を焼く。","しょうゆとみりんを加え、2分煮からめる。"],null],
+ "zh-CN":["Yunxi","这一锅粥需要加多少水，煮多久？", "小米粥", ["小米 80 克","水 800 毫升"], ["淘洗小米。","加水煮开，转小火煮25分钟。"],null],
+ "fr":["Henri","À quelle température et pendant combien de temps dois-je cuire la tarte ?", "Tarte aux pommes", ["1 pâte brisée","3 pommes","20 g de beurre"], ["Garnir la pâte de pommes et de beurre.","Enfourner à 185 °C pendant 32 minutes."],185],
+ "es":["Alvaro","¿Cuánto aceite y cuánto vinagre necesito para el gazpacho?", "Gazpacho andaluz", ["600 g de tomates","1 pepino","45 ml de aceite de oliva","15 ml de vinagre de Jerez"], ["Lavar y cortar las verduras.","Triturar las verduras con el aceite y el vinagre."],null]
+}

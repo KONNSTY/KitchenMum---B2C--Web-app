@@ -1,0 +1,37 @@
+18 fr Wie viel Wasser? => Du brauchst 350 ml lauwarmes Wasser.
+19 ja Noch mal => Mehl und 350 ml lauwarmes Wasser vermengen und 30 Minuten ruhen lassen.
+16 de Das Fett brennt! => Nie Wasser benutzen! Lass den Topf stehen und geh sicher. Rufe die Feuerwehr.
+17 de Ich bekomme kaum Luft => Das ist ein ernster Zustand. Bitte rufen Sie sofort die Notrufnummer in Ihrem Land auf. In der Europäischen Union ist das 112.
+1 de Wie viel Wasser? => Du brauchst 350 ml lauwarmes Wasser.
+2 de Wie lange jetzt? => Jetzt ist der erste Schritt. Du sollst das Mehl und das lauwarme Wasser vermengen und 30 Minuten ruhen lassen.
+3 de Ruhezeit vorbei, weiter. => Die Ruhezeit ist vorbei. Nun mischen Sie den Sauerteig und das Salz in den Mehlpulver.
+3 de Wie geht Dehnen? => Um den Teig zu dehnen, feuchten Sie Ihre Hände an. Nehmen Sie einen Teigrand vorsichtig hoch und legen Sie ihn zur Mitte. Drehen Sie die Schüssel und wiederholen Sie das Vorgehen rundherum, ohne den Teig zu zerreißen.
+3 de Noch mal den Schritt => Den Teig zu dehnen bedeutet, dass Sie ihn feuchtigen, dann einen Teigrand vorsichtig hochnehmen und zur Mitte legen. Drehen Sie die Schüssel und wiederholen Sie das Vorgehen rundherum, ohne den Teig zu zerreißen.
+4 de Wie lange bleibt der Deckel drauf? => Der Deckel bleibt 25 Minuten auf dem Teig.
+5 de Welche Heizart? => Die angegebene Temperatur ist 230 Grad Celsius. Die Heizart ist offen.
+6 de Weiter => Es scheint, dass du bereits alle Schritte des Sauerteigbrot-Rezepts durchgeführt hast. Der letzte Schritt war das Backen des Brots. Da es keine weiteren Schritte gibt, ist das Rezept nun abgeschlossen. Viel Spaß mit deinem knusprigen Sauerteigbrot!
+7 de Was heißt unterheben? => Unterheben bedeutet, das Mehl in den Teig zu verarbeiten, indem du es mit einem Teigschaber oder einer Gabel unterrühst. Die Bewegung ist, dass du am Rand der Schüssel nach unten fährst und die Masse von unten über das Mehl hebst. Dreh die Schüssel dabei etwas, um sicherzustellen, dass alle Teile des Mehls gut eingearbeitet werden. Hör auf, sobald keine Mehlnester mehr zu sehen sind.
+8 de Wie backen? => Du bist schon fast am Ziel! Nun musst du den Kuchen bei 180 °C Ober- und Unterkochtem für etwa 42 Minuten backen. Achte darauf, dass der Kuchen nicht zu schnell oder zu lang gebacken wird, um ihn zu überbraten.
+9 de Mehl für zwölf? => Um das Mehl für zwölf Portionen zu berechnen, multipliziere die ursprüngliche Menge von 120 g mit 12 und teile das Ergebnis durch die ursprüngliche Portionenzahl von 8. Das ergibt 180 g Mehl für zwölf Portionen.
+9 de Doch nur vier => Um das Mehl für vier Portionen zu berechnen, multipliziere die ursprüngliche Menge von 120 g mit 4 und teile das Ergebnis durch die ursprüngliche Portionenzahl von 8. Das ergibt 60 g Mehl für vier Portionen.
+10 de Wie viel Mehl jetzt? => Du brauchst 500 g Weizenmehl Type 550.
+11 de Wie dünste ich Zwiebeln an? => Um Zwiebeln glasig zu dünsten, erwärme zunächst etwas Öl bei mittlerer Hitze. Rühre die Zwiebeln regelmäßig um. Sie sollten weich und leicht durchscheinend werden, ohne zu bräunen.
+12 de Wie viel Salz kommt rein? => Es scheint, dass du kein aktuelles Rezept hast. Wenn du etwas kochst, sag mir bitte, was es ist, damit ich dir besser helfen kann.
+13 de Stell einen Timer für die Backzeit => Du kannst einen Timer auf deinem Handy oder einem anderen Gerät stellen, um die Backzeit zu verfolgen. Setze den Timer auf 42 Minuten. Ohne bestätigte Timerfunktion kann ich keine Erinnerung versprechen.
+14 de Lies die Zutaten vor => Die Zutaten sind:
+
+- 500 g Weizenmehl Type 550
+- 350 ml lauwarmes Wasser
+- 100 g aktiver Sauerteig
+- 12 g Salz
+
+Was möchtest du als nächstes machen?
+15 de Ist laktosefreie Kuhmilch okay? => Nein, laktosefreie Kuhmilch enthält weiterhin Milcheiweiß. Verwende nur eine für dich verträgliche Alternative mit geprüfter Zutatenliste.
+20 id  => Halo! Saya bisa membantu Anda memasak resep yang sedang Anda buka, menjelaskan teknik memasak, atau memperbaiki masalah di dapur. Apa yang sedang Anda masak atau ada yang ingin Anda tanyakan?
+20 id Wie dünste ich Zwiebeln an? => Um Zwiebeln glasig zu dünsten, erwärme etwas Öl bei mittlerer Hitze und rühre die Zwiebeln regelmäßig um. Sie sollten weich und leicht durchscheinend werden, ohne zu bräunen.
+20 es  => ¡Hola! ¿Cómo puedo ayudarte hoy?
+20 es Wie dünste ich Zwiebeln an? => Para dornizar las cebollas, calienta un poco de aceite a fuego medio y revuelve las cebollas regularmente. Deben quedar suaves y ligeramente translúcidas, sin que se quemen.
+20 zh-CN  => 你好！你在做什么呢？
+20 zh-CN Wie dünste ich Zwiebeln an? => 首先，加热一些油到中火。然后，将切好的洋葱均匀地放入锅中，不断搅拌。洋葱应该变得柔软且略微透明，但不要让它们变焦。
+21 None  => Hallo! Wie kann ich dir heute helfen?
+21 en  => Hallo! Wie kann ich dir heute helfen?

@@ -15,6 +15,7 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
+from kitchenmum.voice_http import voice_pool
 from kitchenmum.pilot import PILOT_ENABLED, SESSION_COOKIE, require_invitation, session_digest
 
 PROJECT_ID = os.environ.get("FIREBASE_PROJECT_ID", "")
@@ -38,7 +39,8 @@ async def lifespan(_: FastAPI):
         open=True,
     )
     try:
-        yield
+        async with voice_pool():
+            yield
     finally:
         pool.close()
         pool = None

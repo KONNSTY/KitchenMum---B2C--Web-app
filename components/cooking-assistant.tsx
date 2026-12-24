@@ -173,7 +173,9 @@ export function CookingAssistant({ recipeId, step, selectionVersion }: {
     }
     setMode("opening");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true } });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: {
+        channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+      } });
       if (current.controller.signal.aborted) {
         stream.getTracks().forEach((track) => track.stop());
         return;
