@@ -1,5 +1,6 @@
 "use client";
 
+import { NotificationBell } from "@/components/notification-bell";
 import { LanguageSelect, useLanguage } from "@/components/language";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,7 +19,6 @@ import {
   Settings,
   Sparkles,
   Utensils,
-  Bell,
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -234,19 +234,7 @@ export function AppShell({
             >
               <Search size={17} />
             </Link>
-            <button
-              className="icon-button"
-              aria-label={t("Benachrichtigungen")}
-              onClick={() =>
-                window.dispatchEvent(
-                  new CustomEvent("kitchenmum-toast", {
-                    detail: t("Du bist auf dem neuesten Stand."),
-                  }),
-                )
-              }
-            >
-              <Bell size={17} />
-            </button>
+            <NotificationBell key={user.uid} user={user} />
             <Link
               href="/app/account"
               className="avatar"

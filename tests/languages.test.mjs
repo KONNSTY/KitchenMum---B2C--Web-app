@@ -5,6 +5,7 @@ import { test } from "node:test";
 const languages = ["id", "ja", "zh-CN", "fr", "es"];
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const catalogs = languages.map(language => JSON.parse(read(`lib/i18n/${language}.json`)));
+const english = { ...JSON.parse(read("lib/i18n/en-additional.json")), ...JSON.parse(read("lib/i18n/en.json")) };
 
 test("All catalogs contain the same messages and preserve dynamic values", () => {
   const keys = Object.keys(catalogs[0]).sort();
@@ -29,5 +30,5 @@ test("Literal UI messages and stored recipe categories are translated", () => {
       }
     }
   }
-  for (const key of keys) assert.ok(catalogs.every(catalog => catalog[key]), key);
+  for (const key of keys) assert.ok([...catalogs, english].every(catalog => catalog[key]), key);
 });

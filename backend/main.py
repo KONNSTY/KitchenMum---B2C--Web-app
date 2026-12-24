@@ -12,6 +12,8 @@ from kitchenmum.billing import remove_inactive_stripe_customer, router as billin
 from kitchenmum.core import Principal, current_user, firebase_principal, get_pool, lifespan, principal_connection, recent_user, user_connection
 from kitchenmum.mail import router as mail_router
 from kitchenmum.notices import router as notices_router
+from kitchenmum.notifications import router as notifications_router
+from kitchenmum.cooking_assistant import router as cooking_assistant_router
 from kitchenmum.pilot import PILOT_ENABLED
 from kitchenmum.pilot_auth import router as pilot_auth_router
 from kitchenmum.recipe_link import MAX_THUMBNAIL_LENGTH, THUMBNAIL_PREFIX
@@ -19,6 +21,8 @@ from kitchenmum.recipe_link import MAX_THUMBNAIL_LENGTH, THUMBNAIL_PREFIX
 app = FastAPI(title="KitchenMum API", version="1.0.0", lifespan=lifespan)
 app.include_router(ai_router)
 app.include_router(notices_router)
+app.include_router(notifications_router)
+app.include_router(cooking_assistant_router)
 app.include_router(billing_router)
 app.include_router(mail_router)
 app.include_router(pilot_auth_router)

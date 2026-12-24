@@ -14,7 +14,7 @@ from fastapi import HTTPException
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from kitchenmum import ai, import_quota as quota
+from kitchenmum import ai, cooking_assistant as cooking, import_quota as quota
 
 
 @pytest.fixture(scope="module")
@@ -33,7 +33,9 @@ def database():
             GRANT USAGE ON SCHEMA app TO kitchenmum_app;
             GRANT SELECT ON app.subscriptions TO kitchenmum_app""")
         try:
-            db.execute((Path(__file__).parents[2] / "database/migrations/016_ai_imports.sql").read_text())
+            migrations = Path(__file__).parents[2] / "database/migrations"
+            for name in ("011_persistent_rate_limits.sql", "016_ai_imports.sql", "018_cooking_credits.sql"):
+                db.execute((migrations / name).read_text())
             with ConnectionPool(dsn, kwargs={"user": "kitchenmum_app", "row_factory": dict_row}) as pool:
                 yield db, pool
         finally:
@@ -126,6 +128,7 @@ def test_retries(account, monkeypatch):
         return asyncio.run(ai.metered_import(SimpleNamespace(uid=uid), lambda: ai.with_retry(generate,"ja")))
     assert run() == "ok"
     assert quota.balance(uid)["remaining"] == 2
+
     with pytest.raises(TimeoutError):
         run()
     assert generate.await_count == 4
@@ -134,3 +137,35 @@ def test_retries(account, monkeypatch):
     assert quota.balance(uid)["remaining"] == 1
     db.execute("UPDATE app.ai_imports SET reserved_at=now()-interval '4 min' WHERE user_id=%s", (uid,))
     assert quota.balance(uid)["remaining"] == 2
+
+
+def test_cooking_credits_are_atomic_and_reset_on_renewal(account, database, monkeypatch):
+    db, uid = account
+    _, pool = database
+    monkeypatch.setattr(cooking, "get_pool", lambda: pool)
+    user = SimpleNamespace(uid=uid)
+
+    with pytest.raises(HTTPException) as free:
+        cooking.cooking_credit(user)
+    assert free.value.status_code == 403
+
+    db.execute("""INSERT INTO app.subscriptions(user_id,status,current_period_start,current_period_end)
+                VALUES (%s,'trialing',now()-interval '1 day',now()+interval '13 days')""", (uid,))
+
+    def attempt_cooking(_):
+        try:
+            cooking.cooking_credit(user, spend=True)
+        except HTTPException as exc:
+            assert exc.status_code == 429
+            return False
+        return True
+
+    with ThreadPoolExecutor(12) as executor:
+        assert sum(executor.map(attempt_cooking, range(20))) == 15
+    assert quota.balance(uid)["remaining"] == 30
+
+    db.execute("""UPDATE app.subscriptions SET status='active',current_period_start=now(),
+               current_period_end=now()+interval '30 days' WHERE user_id=%s""", (uid,))
+    cooking.cooking_credit(user)
+    cooking.cooking_credit(user, spend=True)
+    assert db.execute("SELECT spent FROM app.cooking_credits WHERE user_id=%s ORDER BY period_start", (uid,)).fetchall() == [(15,), (1,)]

@@ -8,6 +8,7 @@ import tempfile
 import time
 from pathlib import Path
 from unittest.mock import patch
+from uuid import uuid4
 
 import httpx
 import pgserver
@@ -60,6 +61,37 @@ async def exercise_api():
         consent = {"terms_version": "2026-12-22", "source": "email_signup"}
         assert (await client.post("consents/terms", json=consent)).status_code == 201
         assert (await client.put("profile", json={"display_name": "Test"})).is_success
+        assert (await client.get("notifications")).json() == []
+        event = {"event_id": str(uuid4()), "user_id": user.uid, "title": "Test", "body": "Systemmeldung"}
+        assert (await client.post("webhooks/notifications", json=event)).status_code == 401
+        headers = {"Authorization": f"Bearer {os.environ['NOTIFICATIONS_WEBHOOK_SECRET']}"}
+        assert (await client.post("webhooks/notifications", json=event, headers=headers)).json() == {"created": True}
+        assert (await client.post("webhooks/notifications", json=event, headers=headers)).json() == {"created": False}
+        assert (await client.post("webhooks/notifications", json={**event, "title": "Andere Meldung"}, headers=headers)).status_code == 409
+        assert (await client.post("webhooks/notifications", json={**event, "user_id": "unknown"}, headers=headers)).status_code == 404
+        feed = await client.get("notifications")
+        assert feed.headers["cache-control"] == "no-store"
+        assert [item["event_id"] for item in feed.json()] == [event["event_id"]]
+        with core.get_pool().connection() as connection, connection.transaction():
+            connection.execute("SELECT set_config('app.user_id', %s, true)", (user.uid,))
+            connection.execute(
+                "UPDATE app.subscriptions SET plan_key='plus_monthly', status='active' WHERE user_id=%s",
+                (user.uid,),
+            )
+            for _ in range(2):
+                connection.execute(
+                    "UPDATE app.subscriptions SET cancel_at_period_end=true WHERE user_id=%s", (user.uid,),
+                )
+            connection.execute("UPDATE app.subscriptions SET status='past_due' WHERE user_id=%s", (user.uid,))
+            connection.execute("UPDATE app.subscriptions SET status='cancelled' WHERE user_id=%s", (user.uid,))
+        feed = await client.get("notifications")
+        assert sorted(item["title"] for item in feed.json()) == sorted([
+            "Test", "KitchenMum Plus ist aktiv", "Kündigung bestätigt",
+            "Zahlung ausstehend", "KitchenMum Plus ist beendet",
+        ])
+        with core.get_pool().connection() as connection, connection.transaction():
+            connection.execute("SELECT set_config('app.user_id', 'another-user', true)")
+            assert connection.execute("SELECT * FROM app.notifications").fetchall() == []
         recipe = {"title": "Suppe", "ingredients": ["Salz"], "steps": ["Kochen"]}
         result = await client.post("recipes", json=recipe)
         assert result.status_code == 201
@@ -70,7 +102,8 @@ async def exercise_api():
         assert (await client.get("recipes")).json() == []
         assert (await client.delete("pilot/session")).status_code == 204
         assert (await client.get("pilot/session")).status_code == 403
-        print("Pilot, consent, profile, recipes and logout passed")
+        assert (await client.get("notifications")).status_code == 403
+        print("Pilot, consent, profile, notifications, recipes and logout passed")
 
 
 if __name__ == "__main__":
@@ -80,6 +113,7 @@ if __name__ == "__main__":
     os.environ.update(
         DATABASE_URL=make_conninfo(server.get_uri(), user="kitchenmum_app"),
         FIREBASE_PROJECT_ID="demo-kitchenmum", RATE_LIMIT_HASH_KEY=secrets.token_hex(),
+        NOTIFICATIONS_WEBHOOK_SECRET=secrets.token_hex(),
         KITCHENMUM_CLOSED_PILOT="true", KITCHENMUM_PILOT_EMAILS="qa@example.com",
     )
     asyncio.run(exercise_api())
