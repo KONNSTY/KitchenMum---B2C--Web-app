@@ -636,5 +636,19 @@
   "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "La légende ne contient pas de recette complète avec ingrédients et préparation.",
   "Diese Woche verfügbar": "Disponible cette semaine",
   "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "Limite hebdomadaire atteinte. Tu pourras de nouveau importer lundi à 00 h 00 UTC.",
-  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maximum de 70 importations avec l’IA par semaine. La limite se réinitialise le lundi à 00 h 00 UTC. Seuls les brouillons générés avec succès sont comptabilisés. Les nouvelles tentatives automatiques sont gratuites."
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maximum de 70 importations avec l’IA par semaine. La limite se réinitialise le lundi à 00 h 00 UTC. Seuls les brouillons générés avec succès sont comptabilisés. Les nouvelles tentatives automatiques sont gratuites.",
+  "Kochhilfe": "Assistant de cuisine",
+  "Frage zum Kochen": "Question de cuisine",
+  "Fragen": "Demander",
+  "Stopp": "Arrêter",
+  "Mikrofon starten": "Activer le micro",
+  "Antwort vorlesen": "Lire la réponse",
+  "Mikrofon hört zu …": "Micro à l’écoute…",
+  "Kochhilfe sucht nach einer Antwort …": "Recherche de la réponse…",
+  "Antwort wird vorgelesen …": "Lecture de la réponse…",
+  "Spracherkennung nicht verfügbar. Du kannst deine Frage eingeben.": "La reconnaissance vocale est indisponible. Tu peux saisir ta question.",
+  "Kochhilfe konnte nicht antworten. Versuche es erneut.": "L’assistant n’a pas pu répondre. Réessaie.",
+  "Aufnahme senden": "Envoyer l’enregistrement",
+  "Sprachausgabe nicht verfügbar. Du kannst die Antwort lesen.": "La lecture audio est indisponible. Tu peux lire la réponse.",
+  "Bei einer Sprachfrage verarbeitet Microsoft Azure Speech deine Aufnahme. Foundry erhält die Frage und das geöffnete Rezept.": "Quand tu poses une question à voix haute, Microsoft Azure Speech traite ton enregistrement. Foundry reçoit la question et la recette ouverte."
 }

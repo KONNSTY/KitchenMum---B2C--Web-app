@@ -1,0 +1,42 @@
+{
+  "sourdough": {
+    "title": "Sauerteigbrot mit knuspriger Kruste",
+    "servings": 1,
+    "steps": [
+      "Mehl und Wasser vermengen und 30 Minuten ruhen lassen.",
+      "Sauerteig und Salz einkneten, anschließend 4 Stunden gehen lassen und mehrfach dehnen.",
+      "Den Teig formen und über Nacht kalt stellen.",
+      "Im vorgeheizten Topf 25 Minuten mit Deckel und 23 Minuten ohne Deckel backen."
+    ],
+    "ingredients": [
+      "500 g Weizenmehl Type 550",
+      "350 ml lauwarmes Wasser",
+      "100 g aktiver Sauerteig",
+      "12 g Salz"
+    ],
+    "temperature": 230,
+    "cookMinutes": 48,
+    "prepMinutes": 35
+  },
+  "chocolate-cake": {
+    "title": "Saftiger Schoko-Kirsch-Kuchen",
+    "servings": 8,
+    "steps": [
+      "Schokolade und Butter vorsichtig schmelzen.",
+      "Eier und Zucker cremig schlagen und die Schokomischung unterrühren.",
+      "Mehl kurz unterheben und Kirschen auf dem Teig verteilen.",
+      "Bei 180 °C Ober-/Unterhitze etwa 42 Minuten backen."
+    ],
+    "ingredients": [
+      "200 g Zartbitterschokolade",
+      "160 g Butter",
+      "3 Eier",
+      "140 g Zucker",
+      "120 g Mehl",
+      "1 Glas Sauerkirschen"
+    ],
+    "temperature": 180,
+    "cookMinutes": 42,
+    "prepMinutes": 20
+  }
+}

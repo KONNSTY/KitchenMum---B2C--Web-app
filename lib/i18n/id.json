@@ -636,5 +636,19 @@
   "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "Keterangan postingan tidak berisi resep lengkap dengan bahan dan langkah memasak.",
   "Diese Woche verfügbar": "Tersedia minggu ini",
   "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "Batas mingguan tercapai. Kamu dapat mengimpor lagi mulai Senin pukul 00.00 UTC.",
-  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maksimal 70 impor AI per minggu. Batas mingguan diatur ulang setiap Senin pukul 00.00 UTC. Hanya draf yang berhasil dibuat yang dihitung. Percobaan ulang otomatis tidak dikenai biaya."
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maksimal 70 impor AI per minggu. Batas mingguan diatur ulang setiap Senin pukul 00.00 UTC. Hanya draf yang berhasil dibuat yang dihitung. Percobaan ulang otomatis tidak dikenai biaya.",
+  "Kochhilfe": "Asisten memasak",
+  "Frage zum Kochen": "Pertanyaan memasak",
+  "Fragen": "Tanya",
+  "Stopp": "Berhenti",
+  "Mikrofon starten": "Aktifkan mikrofon",
+  "Antwort vorlesen": "Bacakan jawaban",
+  "Mikrofon hört zu …": "Mikrofon mendengarkan …",
+  "Kochhilfe sucht nach einer Antwort …": "Mencari jawaban …",
+  "Antwort wird vorgelesen …": "Jawaban sedang dibacakan …",
+  "Spracherkennung nicht verfügbar. Du kannst deine Frage eingeben.": "Pengenalan suara tidak tersedia. Kamu bisa mengetik pertanyaan.",
+  "Kochhilfe konnte nicht antworten. Versuche es erneut.": "Asisten memasak tidak dapat menjawab. Coba lagi.",
+  "Aufnahme senden": "Kirim rekaman",
+  "Sprachausgabe nicht verfügbar. Du kannst die Antwort lesen.": "Audio tidak tersedia. Kamu tetap bisa membaca jawabannya.",
+  "Bei einer Sprachfrage verarbeitet Microsoft Azure Speech deine Aufnahme. Foundry erhält die Frage und das geöffnete Rezept.": "Saat kamu bertanya dengan suara, Microsoft Azure Speech memproses rekamanmu. Foundry menerima pertanyaan dan resep yang sedang dibuka."
 }

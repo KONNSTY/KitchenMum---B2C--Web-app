@@ -636,5 +636,19 @@
   "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "帖子说明中没有同时包含食材和做法的完整食谱。",
   "Diese Woche verfügbar": "本周可用",
   "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "已达到每周上限。你可以从周一 00:00 UTC 起再次导入。",
-  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "每周最多使用 AI 导入 70 次。限额在每周一 00:00 UTC 重置。仅成功生成的草稿计入限额，自动重试免费。"
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "每周最多使用 AI 导入 70 次。限额在每周一 00:00 UTC 重置。仅成功生成的草稿计入限额，自动重试免费。",
+  "Kochhilfe": "烹饪助手",
+  "Frage zum Kochen": "烹饪问题",
+  "Fragen": "提问",
+  "Stopp": "停止",
+  "Mikrofon starten": "开启麦克风",
+  "Antwort vorlesen": "朗读回答",
+  "Mikrofon hört zu …": "正在聆听…",
+  "Kochhilfe sucht nach einer Antwort …": "正在查找答案…",
+  "Antwort wird vorgelesen …": "正在朗读回答…",
+  "Spracherkennung nicht verfügbar. Du kannst deine Frage eingeben.": "语音识别不可用。请键入问题。",
+  "Kochhilfe konnte nicht antworten. Versuche es erneut.": "烹饪助手暂时无法回答。请重试。",
+  "Aufnahme senden": "发送录音",
+  "Sprachausgabe nicht verfügbar. Du kannst die Antwort lesen.": "无法播放语音，你仍可阅读回答。",
+  "Bei einer Sprachfrage verarbeitet Microsoft Azure Speech deine Aufnahme. Foundry erhält die Frage und das geöffnete Rezept.": "使用语音提问时，Microsoft Azure Speech 会处理你的录音。Foundry 会收到问题和当前打开的食谱。"
 }

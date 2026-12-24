@@ -1,5 +1,6 @@
 "use client";
 
+import { CookingAssistant } from "@/components/cooking-assistant";
 import { useLanguage } from "@/components/language";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,6 +29,7 @@ export default function RecipeDetailPage() {
   const [cookMode, setCookMode] = useState(false);
   const [checked, setChecked] = useState<number[]>([]);
   const [step, setStep] = useState(0);
+  const [selectionVersion, setSelectionVersion] = useState(0);
   if (!recipe)
     return (
       <div className="page-content">
@@ -222,14 +224,20 @@ export default function RecipeDetailPage() {
               <button
                 className="btn-secondary"
                 disabled={step === 0}
-                onClick={() => setStep((current) => Math.max(current - 1, 0))}
+                onClick={() => {
+                  setStep((current) => Math.max(current - 1, 0));
+                  setSelectionVersion((version) => version + 1);
+                }}
               >
                 {t("Zurück")}
               </button>
               {step < recipe.steps.length - 1 ? (
                 <button
                   className="btn-primary"
-                  onClick={() => setStep((current) => current + 1)}
+                  onClick={() => {
+                    setStep((current) => current + 1);
+                    setSelectionVersion((version) => version + 1);
+                  }}
                 >
                   {t("Nächster Schritt")}{" "}
                   <ArrowLeft className="rotate-180" size={16} />
@@ -250,6 +258,7 @@ export default function RecipeDetailPage() {
                 </button>
               )}
             </div>
+            <CookingAssistant key={recipe.id} recipeId={recipe.id} step={step + 1} selectionVersion={selectionVersion} />
           </div>
         </div>
       )}

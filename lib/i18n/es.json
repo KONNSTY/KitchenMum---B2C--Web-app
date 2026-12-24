@@ -636,5 +636,19 @@
   "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "La descripción no contiene una receta completa con ingredientes y preparación.",
   "Diese Woche verfügbar": "Disponible esta semana",
   "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "Se alcanzó el límite semanal. Podrás volver a importar el lunes a las 00:00 UTC.",
-  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Máximo de 70 importaciones con IA por semana. El límite se restablece los lunes a las 00:00 UTC. Solo cuentan los borradores generados correctamente. Los reintentos automáticos son gratuitos."
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Máximo de 70 importaciones con IA por semana. El límite se restablece los lunes a las 00:00 UTC. Solo cuentan los borradores generados correctamente. Los reintentos automáticos son gratuitos.",
+  "Kochhilfe": "Asistente de cocina",
+  "Frage zum Kochen": "Pregunta de cocina",
+  "Fragen": "Preguntar",
+  "Stopp": "Detener",
+  "Mikrofon starten": "Activar micrófono",
+  "Antwort vorlesen": "Leer la respuesta",
+  "Mikrofon hört zu …": "Escuchando…",
+  "Kochhilfe sucht nach einer Antwort …": "Buscando una respuesta…",
+  "Antwort wird vorgelesen …": "Leyendo la respuesta…",
+  "Spracherkennung nicht verfügbar. Du kannst deine Frage eingeben.": "El reconocimiento de voz no está disponible. Puedes escribir tu pregunta.",
+  "Kochhilfe konnte nicht antworten. Versuche es erneut.": "El asistente no pudo responder. Inténtalo de nuevo.",
+  "Aufnahme senden": "Enviar grabación",
+  "Sprachausgabe nicht verfügbar. Du kannst die Antwort lesen.": "El audio no está disponible. Puedes leer la respuesta.",
+  "Bei einer Sprachfrage verarbeitet Microsoft Azure Speech deine Aufnahme. Foundry erhält die Frage und das geöffnete Rezept.": "Cuando preguntas por voz, Microsoft Azure Speech procesa la grabación. Foundry recibe la pregunta y la receta abierta."
 }

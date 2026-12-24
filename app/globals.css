@@ -2458,3 +2458,47 @@ img {
 }
 .import-balance small, .import-balance p { width: 100%; margin: 0; }
 .import-balance a { color: #91401e; text-decoration: underline; }
+
+.cook-card {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+
+.cook-assistant {
+  margin-top: 18px;
+  border-top: 1px solid var(--line, #ded3c9);
+  padding-top: 16px;
+}
+
+.cook-assistant-header,
+.cook-assistant-controls,
+.cook-assistant-audio,
+.cook-assistant-reply {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cook-assistant-header {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cook-assistant-header h3 { margin: 0; font-size: 1rem; }
+.cook-assistant-controls input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line, #ded3c9);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.cook-assistant-controls button, .cook-assistant-reply button { flex-shrink: 0; }
+.cook-assistant-audio { margin-top: 8px; }
+.cook-assistant-status:empty { display: none; }
+.cook-assistant-status, .cook-assistant-reply { margin: 8px 0 0; }
+.cook-assistant-reply p { flex: 1; margin: 0; white-space: pre-line; }
+
+@media (max-width: 520px) {
+  .cook-assistant-controls:has(.cook-assistant-send) { flex-wrap: wrap; }
+  .cook-assistant-controls:has(.cook-assistant-send) input { flex-basis: 65%; }
+}

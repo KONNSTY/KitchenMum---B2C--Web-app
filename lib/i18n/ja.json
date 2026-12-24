@@ -636,5 +636,19 @@
   "Der Beitragstext enthält kein vollständiges Rezept mit Zutaten und Zubereitung.": "投稿文に材料と調理手順がそろったレシピがありません。",
   "Diese Woche verfügbar": "今週利用可能",
   "Wochenlimit erreicht. Ab Montag um 00:00 UTC kannst du wieder importieren.": "週間上限に達しました。月曜日の00:00 UTCから再びインポートできます。",
-  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "AIインポートは週に最大70件です。上限は毎週月曜日の00:00 UTCにリセットされます。正常に作成された下書きのみがカウントされ、自動再試行は無料です。"
+  "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "AIインポートは週に最大70件です。上限は毎週月曜日の00:00 UTCにリセットされます。正常に作成された下書きのみがカウントされ、自動再試行は無料です。",
+  "Kochhilfe": "クッキングアシスタント",
+  "Frage zum Kochen": "料理について質問",
+  "Fragen": "質問する",
+  "Stopp": "停止",
+  "Mikrofon starten": "マイクを起動",
+  "Antwort vorlesen": "回答を読み上げる",
+  "Mikrofon hört zu …": "聞き取っています…",
+  "Kochhilfe sucht nach einer Antwort …": "回答を探しています…",
+  "Antwort wird vorgelesen …": "回答を読み上げています…",
+  "Spracherkennung nicht verfügbar. Du kannst deine Frage eingeben.": "音声認識が利用できません。質問を入力してください。",
+  "Kochhilfe konnte nicht antworten. Versuche es erneut.": "回答できませんでした。もう一度お試しください。",
+  "Aufnahme senden": "録音を送信",
+  "Sprachausgabe nicht verfügbar. Du kannst die Antwort lesen.": "音声を再生できません。回答はテキストで読めます。",
+  "Bei einer Sprachfrage verarbeitet Microsoft Azure Speech deine Aufnahme. Foundry erhält die Frage und das geöffnete Rezept.": "音声で質問すると、Microsoft Azure Speech が録音を処理します。Foundry には質問と開いているレシピが送信されます。"
 }

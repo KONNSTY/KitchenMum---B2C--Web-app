@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from kitchenmum.ai import router as ai_router
 from kitchenmum.billing import remove_inactive_stripe_customer, router as billing_router
+from kitchenmum.cooking_assistant import router as cooking_assistant_router
 from kitchenmum.core import Principal, current_user, firebase_principal, get_pool, lifespan, principal_connection, recent_user, user_connection
 from kitchenmum.mail import router as mail_router
 from kitchenmum.notices import router as notices_router
@@ -18,6 +19,7 @@ from kitchenmum.recipe_link import MAX_THUMBNAIL_LENGTH, THUMBNAIL_PREFIX
 
 app = FastAPI(title="KitchenMum API", version="1.0.0", lifespan=lifespan)
 app.include_router(ai_router)
+app.include_router(cooking_assistant_router)
 app.include_router(notices_router)
 app.include_router(billing_router)
 app.include_router(mail_router)
