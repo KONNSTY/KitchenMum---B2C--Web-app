@@ -2,6 +2,20 @@
 
 **Prüfstand 23. Dezember 2026 · Web QA & Release**
 
+## Stripe-Sandbox-Abnahme des Angebots mit 7,99 € am 24. Dezember 2026
+
+KitchenMum zeigt im eingebetteten Checkout **1,49 € für die ersten 14 Tage** und anschließend **7,99 € je 30 Tage**. Stripe Elements verarbeitet die Kartendaten. Der Browser zeigte bei beiden Testzahlungen die korrekten Beträge und keinen Hinweis auf „14 kostenlose Tage“. Die bisherige Stripe-Sitzung mit bezahltem Einstieg und automatischer Verlängerung bleibt die Abrechnungsgrundlage. [Stripe Checkout Elements](https://docs.stripe.com/js/custom_checkout/init)
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Erstzahlung | Zwei Kartenzahlungen über je 1,49 € im eingebetteten Sandbox-Checkout. Bis zur Zahlung Free, danach 14 Tage Plus mit Status `trialing` in App-API, PostgreSQL und Firestore-Emulator. [Erstrechnung](https://dashboard.stripe.com/acct_1UintqQ3bfyoYCKS/test/invoices/in_1Uq1JdQ3bfyoYCKSqD7uvpPE) |
+| Verlängerung | Stripe zog nach Vorrücken der Testuhr 7,99 € für weitere 30 Tage ein. In der App-API, in PostgreSQL und im Firestore-Emulator wechselte der Status auf `active`. [Folgerechnung](https://dashboard.stripe.com/acct_1UintqQ3bfyoYCKS/test/invoices/in_1Uq1KIQ3bfyoYCKScjgmBm1l) |
+| Webhooks und Rechnung | Echte signierte Stripe-Sandbox-Ereignisse kamen über den Stripe-CLI-Listener. Eine ungültige Signatur wurde abgewiesen. Pro Rechnung wurde ein Auftrag gespeichert. Die Stripe-PDFs wurden anhand von Rechnungsnummer und Betrag im isolierten SMTP-Testpostfach geprüft. |
+| Kündigung | Zwei Aufrufe bestätigten dasselbe Laufzeitende. Eine Kündigungsbestätigung wurde zugestellt. Der Zugang blieb bis zum Periodenende aktiv. Danach meldeten Stripe und KitchenMum das Ende des Abos. Es wurde kein weiteres Entgelt eingezogen. |
+| Widerruf | Die Test-API lieferte den Eingangsbeleg. Das Testpostfach erhielt die Kundenbestätigung und den Betreiberhinweis. Das separate Abo wurde in der Sandbox storniert, die 1,49 € manuell vollständig erstattet und der Vorgang abgeschlossen. |
+
+Die Webhook-Korrektur verlagert synchrone Stripe- und Datenbankarbeit aus der Event Loop. Die API `km-stripe-elements-api:20261224` und das Frontend `km-stripe-elements-web:20261224` laufen auf dem VPS. Beide Container melden `healthy`. Der Live-Checkout ist in API und Frontend deaktiviert. Die Abnahme nutzte getrennte Testdaten und hat keine Live-Transaktion ausgelöst.
+
 ## Live-Abnahme des Fotoimports am 24. Dezember 2026
 
 Im Browser bei 390 Pixeln importierte ein verifiziertes Free-QA-Konto das JPEG-Foto einer handgeschriebenen Kochbuchseite. Der Entwurf „Irish Stew“ enthielt sechs Zutaten, vier Schritte und zwei Prüfhinweise. Die App speicherte das Rezept mit HTTP 201. Nach dem Neuladen war es sichtbar. Der authentifizierte API-Abruf bestätigte Titel, Zutaten und Schritte des gespeicherten Rezepts.

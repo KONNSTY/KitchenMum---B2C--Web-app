@@ -614,7 +614,7 @@
   "Einmalig 3 kostenlose KI-Importe pro Konto.": "Each account gets 3 free AI imports.",
   "30 KI-Importe in den ersten 14 Tagen, danach 150 je 30 Tage. Kein Übertrag.": "30 AI imports in the first 14 days, then 150 per 30 days. No rollover.",
   "Maximal 10 pro Tag (UTC). Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Max 10 per day (UTC). Only successful AI drafts count. Automatic retries are free.",
-  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 6,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "After the first 14 days, the subscription automatically renews for 6,99 € per 30 days unless you cancel before it ends.",
+  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 7,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "After the first 14 days, the subscription automatically renews for 7,99 € per 30 days unless you cancel before it ends.",
   "15 Kochfragen in den ersten 14 Tagen, danach 100 je 30 Tage. Eine Text- oder Sprachfrage verbraucht einen Credit, sobald sie verarbeitet wird. Kein Übertrag.": "15 cooking questions in the first 14 days, then 100 per 30 days. A text or voice question uses one credit once processed. No rollover.",
   "KI-Importe übrig": "AI imports left",
   "Heute verfügbar": "Available today",
@@ -662,5 +662,8 @@
   "Vom Link zum Rezept.": "From link to recipe.",
   "Importiere Rezepte von Webseiten, Instagram, TikTok, Pinterest, X und YouTube.": "Import recipes from websites, Instagram, TikTok, Pinterest, X, and YouTube.",
   "Microsoft Azure AI Foundry verarbeitet den Rezepttext. Prüfe Zutaten und Garzeiten. Ein erfolgreicher KI-Import verbraucht einen Import.": "Microsoft Azure AI Foundry processes the recipe text. Check ingredients and cook times. A successful AI import uses one import.",
-  "Quelle öffnen ↗": "Open source ↗"
+  "Quelle öffnen ↗": "Open source ↗",
+  "Abo kündigen": "Cancel subscription",
+  "Zahlen und kostenpflichtig abonnieren": "Pay and subscribe",
+  "Die Zahlung konnte nicht bestätigt werden.": "The payment could not be confirmed."
 }

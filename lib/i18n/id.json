@@ -614,7 +614,7 @@
   "Einmalig 3 kostenlose KI-Importe pro Konto.": "3 impor AI gratis satu kali per akun.",
   "30 KI-Importe in den ersten 14 Tagen, danach 150 je 30 Tage. Kein Übertrag.": "30 impor AI dalam 14 hari pertama, lalu 150 setiap 30 hari. Sisa kuota hangus.",
   "Maximal 10 pro Tag (UTC). Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Maksimal 10 per hari (UTC). Hanya draf AI yang berhasil dibuat yang dihitung. Percobaan ulang otomatis gratis.",
-  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 6,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "Setelah 14 hari pertama, langganan diperpanjang otomatis seharga 6,99 € setiap 30 hari kecuali dibatalkan sebelum berakhir.",
+  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 7,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "Setelah 14 hari pertama, langganan diperpanjang otomatis seharga 7,99 € setiap 30 hari kecuali dibatalkan sebelum berakhir.",
   "15 Kochfragen in den ersten 14 Tagen, danach 100 je 30 Tage. Eine Text- oder Sprachfrage verbraucht einen Credit, sobald sie verarbeitet wird. Kein Übertrag.": "15 pertanyaan memasak dalam 14 hari pertama, lalu 100 setiap 30 hari. Setiap pertanyaan teks atau suara yang diproses memakai satu kredit. Sisa kredit tidak dibawa ke periode berikutnya.",
   "KI-Importe übrig": "Sisa impor AI",
   "Heute verfügbar": "Tersedia hari ini",
@@ -667,5 +667,8 @@
   "Plus Testabo": "Uji coba Plus",
   "Entdecke die Funktionen von KitchenMum. Für deine eigenen Rezepte brauchst du ein Konto.": "Jelajahi fitur KitchenMum. Untuk menyimpan resep sendiri, kamu memerlukan akun.",
   "KitchenMum Plus Testabo": "Uji coba KitchenMum Plus",
-  "Hilfezentrum": "Pusat bantuan"
+  "Hilfezentrum": "Pusat bantuan",
+  "Abo kündigen": "Batalkan langganan",
+  "Zahlen und kostenpflichtig abonnieren": "Bayar dan berlangganan",
+  "Die Zahlung konnte nicht bestätigt werden.": "Pembayaran tidak dapat dikonfirmasi."
 }

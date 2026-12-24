@@ -19,10 +19,10 @@ export function subscriptionLabel(subscription: Subscription | null) {
   return subscription.plan === "plus_yearly" ? "Plus jährlich" : "Plus · 30 Tage";
 }
 
-export const PLUS_OFFER = "paid_intro_14d";
+export const PLUS_OFFER = "paid_intro_14d_799";
 export const PLUS_INTRO_PRICE = "1,49 €";
-export const PLUS_RENEWAL_PRICE = "4,99 €";
-export const PLUS_RENEWAL_NOTICE = "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 4,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.";
+export const PLUS_RENEWAL_PRICE = "7,99 €";
+export const PLUS_RENEWAL_NOTICE = "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 7,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.";
 export const FREE_CREDIT_NOTICE = "Einmalig 3 kostenlose KI-Importe pro Konto.";
 export const PLUS_CREDIT_NOTICE = "30 KI-Importe in den ersten 14 Tagen, danach 150 je 30 Tage. Kein Übertrag.";
 export const IMPORT_RULES = "Maximal 70 KI-Importe pro Woche. Das Wochenlimit beginnt montags um 00:00 UTC neu. Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.";

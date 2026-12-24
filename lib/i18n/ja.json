@@ -614,7 +614,7 @@
   "Einmalig 3 kostenlose KI-Importe pro Konto.": "各アカウントにつき初回のみAI取り込み3回無料。",
   "30 KI-Importe in den ersten 14 Tagen, danach 150 je 30 Tage. Kein Übertrag.": "最初の14日間はAI取り込み30回、その後は30日ごとに150回。繰り越しはありません。",
   "Maximal 10 pro Tag (UTC). Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "1日最大10回（UTC）。AIが下書きを作成できた場合のみカウントします。自動再試行は無料です。",
-  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 6,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "最初の14日間が終了すると、期限前に解約しない限り、30日ごとに6,99 €で自動更新されます。",
+  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 7,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "最初の14日間が終了すると、期限前に解約しない限り、30日ごとに7,99 €で自動更新されます。",
   "15 Kochfragen in den ersten 14 Tagen, danach 100 je 30 Tage. Eine Text- oder Sprachfrage verbraucht einen Credit, sobald sie verarbeitet wird. Kein Übertrag.": "最初の14日間は料理の質問15件、その後は30日ごとに100件です。テキストまたは音声の質問を処理すると1クレジットを消費します。繰り越しはありません。",
   "KI-Importe übrig": "AI取り込み残り回数",
   "Heute verfügbar": "本日利用可能",
@@ -667,5 +667,8 @@
   "Plus Testabo": "Plusのお試し",
   "Entdecke die Funktionen von KitchenMum. Für deine eigenen Rezepte brauchst du ein Konto.": "KitchenMumの機能をご覧ください。自分のレシピを保存するにはアカウントが必要です。",
   "KitchenMum Plus Testabo": "KitchenMum Plusのお試し",
-  "Hilfezentrum": "ヘルプセンター"
+  "Hilfezentrum": "ヘルプセンター",
+  "Abo kündigen": "サブスクリプションを解約",
+  "Zahlen und kostenpflichtig abonnieren": "支払って有料で登録",
+  "Die Zahlung konnte nicht bestätigt werden.": "支払いを確認できませんでした。"
 }

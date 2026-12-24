@@ -614,7 +614,7 @@
   "Einmalig 3 kostenlose KI-Importe pro Konto.": "每个账户一次性获赠 3 次免费 AI 导入。",
   "30 KI-Importe in den ersten 14 Tagen, danach 150 je 30 Tage. Kein Übertrag.": "前 14 天可用 AI 导入 30 次，之后每 30 天 150 次。剩余次数不结转。",
   "Maximal 10 pro Tag (UTC). Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "每天最多 10 次（UTC）。仅成功生成的 AI 草稿计次。自动重试免费。",
-  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 6,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "前 14 天结束后，除非在到期前取消，否则将每 30 天自动续订，费用为 6,99 €。",
+  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 7,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "前 14 天结束后，除非在到期前取消，否则将每 30 天自动续订，费用为 7,99 €。",
   "15 Kochfragen in den ersten 14 Tagen, danach 100 je 30 Tage. Eine Text- oder Sprachfrage verbraucht einen Credit, sobald sie verarbeitet wird. Kein Übertrag.": "前14天可提15个烹饪问题，此后每30天可提100个。每处理一个文字或语音问题会消耗1个积分。积分不结转。",
   "KI-Importe übrig": "AI 导入剩余次数",
   "Heute verfügbar": "今日可用",
@@ -667,5 +667,8 @@
   "Plus Testabo": "Plus 试用订阅",
   "Entdecke die Funktionen von KitchenMum. Für deine eigenen Rezepte brauchst du ein Konto.": "探索 KitchenMum 的功能。要保存自己的食谱，请先创建账户。",
   "KitchenMum Plus Testabo": "KitchenMum Plus 试用订阅",
-  "Hilfezentrum": "帮助中心"
+  "Hilfezentrum": "帮助中心",
+  "Abo kündigen": "取消订阅",
+  "Zahlen und kostenpflichtig abonnieren": "付款并订阅",
+  "Die Zahlung konnte nicht bestätigt werden.": "无法确认付款。"
 }

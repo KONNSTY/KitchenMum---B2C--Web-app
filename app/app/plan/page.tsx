@@ -1,6 +1,7 @@
 "use client";
 
 import { CancelSubscription } from "@/components/cancel-subscription";
+import { PlusPaymentForm, type PlusCheckout } from "@/components/plus-payment-form";
 
 import { useLanguage } from "@/components/language";
 import { useEffect, useState } from "react";
@@ -9,7 +10,7 @@ import { apiRequest } from "@/lib/api";
 import { FREE_SUBSCRIPTION, FREE_CREDIT_NOTICE, IMPORT_RULES, PLUS_CREDIT_NOTICE, PLUS_INTRO_PRICE, PLUS_OFFER, PLUS_RENEWAL_NOTICE, subscriptionLabel, type Subscription } from "@/lib/billing";
 import { useAuth } from "@/lib/contexts/auth-context";
 
-type SessionResponse = { url: string };
+type SessionResponse = { url: string } | PlusCheckout;
 const checkoutEnabled = process.env.NEXT_PUBLIC_BILLING_CHECKOUT_ENABLED === "true";
 
 export default function PlanPage() {
@@ -20,6 +21,7 @@ export default function PlanPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [subscriptionLoading, setSubscriptionLoading] = useState(true);
+  const [checkoutSession, setCheckoutSession] = useState<PlusCheckout | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -54,9 +56,11 @@ export default function PlanPage() {
         method: "POST",
         body: body ? JSON.stringify(body) : undefined,
       });
-      window.location.assign(result.url);
+      if ("clientSecret" in result) setCheckoutSession(result);
+      else window.location.assign(result.url);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Stripe konnte nicht geöffnet werden.");
+    } finally {
       setLoading(false);
     }
   };
@@ -77,6 +81,9 @@ export default function PlanPage() {
         </div>
         <span className="status-pill">{t("Aktuell:")} {t(subscriptionLabel(subscription))}</span>
       </div>
+      {checkoutEnabled && checkoutSession && (
+        <PlusPaymentForm session={checkoutSession} onClose={() => setCheckoutSession(null)} />
+      )}
       <div className="plan-grid">
         <article className="plan-card">
           <span className="eyebrow">{t("Zum Ausprobieren")}</span>
@@ -105,7 +112,7 @@ export default function PlanPage() {
             <li><Check size={16} /> {t("Sicherer Abo- und Kontostatus")}</li>
             <li><Check size={16} /> {t("Kategorien, Favoriten und Datenexport")}</li>
           </ul>
-          <button className="btn-primary btn-full" onClick={() => void openSession("v1/billing/checkout", { plan: "monthly", offer: PLUS_OFFER })} disabled={!checkoutEnabled || loading || subscriptionLoading || hasStripeSubscription}>
+          <button className="btn-primary btn-full" onClick={() => void openSession("v1/billing/checkout", { plan: "monthly", offer: PLUS_OFFER })} disabled={!checkoutEnabled || loading || subscriptionLoading || hasStripeSubscription || checkoutSession !== null}>
             {!checkoutEnabled ? t("Verkaufsstart wird vorbereitet") : loading || subscriptionLoading ? t("Wird geprüft …") : hasPlusAccess ? t("Plus ist aktiv") : subscription.status === "past_due" ? t("Zahlung ausstehend") : t("Weiter zum Testabo-Checkout")}
           </button>
         </article>

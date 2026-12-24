@@ -614,7 +614,7 @@
   "Einmalig 3 kostenlose KI-Importe pro Konto.": "3 importaciones con IA gratis por cuenta, una sola vez.",
   "30 KI-Importe in den ersten 14 Tagen, danach 150 je 30 Tage. Kein Übertrag.": "30 importaciones con IA los primeros 14 días y después 150 cada 30 días. No se acumulan.",
   "Maximal 10 pro Tag (UTC). Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "Máximo 10 al día (UTC). Solo cuentan los borradores generados correctamente con IA. Los reintentos automáticos son gratuitos.",
-  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 6,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "Tras los primeros 14 días, la suscripción se renueva automáticamente por 6,99 € cada 30 días salvo que la canceles antes de que venza.",
+  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 7,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "Tras los primeros 14 días, la suscripción se renueva automáticamente por 7,99 € cada 30 días salvo que la canceles antes de que venza.",
   "15 Kochfragen in den ersten 14 Tagen, danach 100 je 30 Tage. Eine Text- oder Sprachfrage verbraucht einen Credit, sobald sie verarbeitet wird. Kein Übertrag.": "15 preguntas de cocina durante los primeros 14 días, luego 100 cada 30 días. Cada pregunta procesada, por texto o voz, consume un crédito. Los créditos no se acumulan.",
   "KI-Importe übrig": "Importaciones con IA restantes",
   "Heute verfügbar": "Disponibles hoy",
@@ -667,5 +667,8 @@
   "Plus Testabo": "Prueba de Plus",
   "Entdecke die Funktionen von KitchenMum. Für deine eigenen Rezepte brauchst du ein Konto.": "Descubre las funciones de KitchenMum. Para guardar tus propias recetas necesitas una cuenta.",
   "KitchenMum Plus Testabo": "Prueba de KitchenMum Plus",
-  "Hilfezentrum": "Centro de ayuda"
+  "Hilfezentrum": "Centro de ayuda",
+  "Abo kündigen": "Cancelar suscripción",
+  "Zahlen und kostenpflichtig abonnieren": "Pagar y suscribirse",
+  "Die Zahlung konnte nicht bestätigt werden.": "No se pudo confirmar el pago."
 }

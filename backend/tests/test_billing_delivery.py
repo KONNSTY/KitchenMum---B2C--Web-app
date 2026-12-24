@@ -32,7 +32,7 @@ def test_paid_period_and_pending_renewal(monkeypatch):
 
 
 def test_only_exact_30_day_price():
-    price = dict(active=True, currency="eur", unit_amount=499, tax_behavior="inclusive",
+    price = dict(active=True, currency="eur", unit_amount=799, tax_behavior="inclusive",
                  recurring=dict(interval="day", interval_count=30, usage_type="licensed"))
     billing.validate_price(price, "monthly")
     price["recurring"].update(interval="month", interval_count=1)
@@ -139,12 +139,20 @@ def test_sandbox_checkout_and_live_guard(monkeypatch):
         billing.create_checkout(request, user)
     api.v1.prices.retrieve.assert_not_called()
     monkeypatch.setattr(billing, "STRIPE_SECRET_KEY", "rk_test_dummy")
+    monkeypatch.setenv("STRIPE_PUBLISHABLE_KEY", "pk_live_wrong_mode")
+    with pytest.raises(HTTPException, match="nicht vollständig konfiguriert"):
+        billing.create_checkout(request, user)
+    api.v1.prices.retrieve.assert_not_called()
+    monkeypatch.setenv("STRIPE_PUBLISHABLE_KEY", "pk_test_dummy")
+    api.v1.checkout.sessions.create.return_value.client_secret = "cs_test_new_secret"
     recurring_price = dict(
-        active=True, currency="eur", unit_amount=499, tax_behavior="inclusive",
+        active=True, currency="eur", unit_amount=799, tax_behavior="inclusive",
         recurring=dict(interval="day", interval_count=30, usage_type="licensed"))
     intro_price = dict(active=True, type="one_time", currency="eur", unit_amount=149, tax_behavior="inclusive")
     api.v1.prices.retrieve.return_value.to_dict.side_effect = [recurring_price, intro_price]
-    billing.create_checkout(request, user)
+    assert billing.create_checkout(request, user) == {
+        "clientSecret": "cs_test_new_secret", "publishableKey": "pk_test_dummy",
+    }
     params = api.v1.checkout.sessions.create.call_args.args[0]
     assert params["mode"] == "subscription"
     assert params["allowed_payment_method_types"] == ["card"]
@@ -154,8 +162,9 @@ def test_sandbox_checkout_and_live_guard(monkeypatch):
     assert params["line_items"] == [
         {"price": "price_test", "quantity": 1}, {"price": "price_intro", "quantity": 1},
     ]
-    assert "1,49 €" in params["custom_text"]["submit"]["message"]
-    assert "4,99 € alle 30 Tage" in params["custom_text"]["submit"]["message"]
+    assert params["ui_mode"] == "elements"
+    assert params["return_url"] == "https://example.org/app/plan?checkout=success"
+    assert "success_url" not in params
     assert params["billing_address_collection"] == "required"
     assert "Paul Konstantin Regler" in params["subscription_data"]["invoice_settings"]["footer"]
 
@@ -165,11 +174,13 @@ def test_sandbox_checkout_and_live_guard(monkeypatch):
         checkout_plan="monthly", checkout_attempt_id="demo"))
     api.v1.prices.retrieve.return_value.to_dict.side_effect = [recurring_price, intro_price]
     pending = stripe.checkout.Session.construct_from({
-        "id": "cs_test_reuse", "status": "open", "url": "https://example.org/checkout",
+        "id": "cs_test_reuse", "status": "open", "ui_mode": "elements", "client_secret": "cs_test_reuse_secret",
         "metadata": {"kitchenmum_offer": billing.INTRO_OFFER},
     }, None)
     api.v1.checkout.sessions.retrieve.return_value = pending
-    assert billing.create_checkout(request, user) == {"url": pending.url}
+    assert billing.create_checkout(request, user) == {
+        "clientSecret": "cs_test_reuse_secret", "publishableKey": "pk_test_dummy",
+    }
     api.v1.checkout.sessions.expire.assert_not_called()
     api.v1.checkout.sessions.create.assert_called_once()
 

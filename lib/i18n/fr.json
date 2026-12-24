@@ -614,7 +614,7 @@
   "Einmalig 3 kostenlose KI-Importe pro Konto.": "3 imports IA gratuits offerts une seule fois par compte.",
   "30 KI-Importe in den ersten 14 Tagen, danach 150 je 30 Tage. Kein Übertrag.": "30 imports IA les 14 premiers jours, puis 150 tous les 30 jours. Aucun report.",
   "Maximal 10 pro Tag (UTC). Nur erfolgreiche KI-Entwürfe zählen. Automatische Wiederholungen sind kostenlos.": "10 par jour maximum (UTC). Seuls les brouillons IA créés avec succès sont décomptés. Les nouvelles tentatives automatiques sont gratuites.",
-  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 6,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "Après les 14 premiers jours, l’abonnement est renouvelé automatiquement à 6,99 € tous les 30 jours, sauf résiliation avant l’échéance.",
+  "Nach den ersten 14 Tagen verlängert sich das Abo automatisch für 7,99 € je 30 Tage, wenn du es nicht vor Ablauf kündigst.": "Après les 14 premiers jours, l’abonnement est renouvelé automatiquement à 7,99 € tous les 30 jours, sauf résiliation avant l’échéance.",
   "15 Kochfragen in den ersten 14 Tagen, danach 100 je 30 Tage. Eine Text- oder Sprachfrage verbraucht einen Credit, sobald sie verarbeitet wird. Kein Übertrag.": "15 questions de cuisine pendant les 14 premiers jours, puis 100 tous les 30 jours. Chaque question traitée, écrite ou vocale, utilise un crédit. Les crédits ne sont pas reportés.",
   "KI-Importe übrig": "Imports IA restants",
   "Heute verfügbar": "Disponibles aujourd’hui",
@@ -667,5 +667,8 @@
   "Plus Testabo": "Essai Plus",
   "Entdecke die Funktionen von KitchenMum. Für deine eigenen Rezepte brauchst du ein Konto.": "Découvrez les fonctionnalités de KitchenMum. Un compte est nécessaire pour enregistrer vos propres recettes.",
   "KitchenMum Plus Testabo": "Essai KitchenMum Plus",
-  "Hilfezentrum": "Centre d’aide"
+  "Hilfezentrum": "Centre d’aide",
+  "Abo kündigen": "Résilier l’abonnement",
+  "Zahlen und kostenpflichtig abonnieren": "Payer et s’abonner",
+  "Die Zahlung konnte nicht bestätigt werden.": "Le paiement n’a pas pu être confirmé."
 }

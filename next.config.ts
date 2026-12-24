@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+const checkoutEnabled = process.env.NEXT_PUBLIC_BILLING_CHECKOUT_ENABLED === "true";
+const stripeScripts = checkoutEnabled ? " https://js.stripe.com https://*.js.stripe.com" : "";
+const stripeConnections = checkoutEnabled ? " https://api.stripe.com https://checkout.stripe.com" : "";
+const stripeFrames = checkoutEnabled ? " https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com" : "";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -10,9 +15,9 @@ const contentSecurityPolicy = [
   "font-src 'self' data:",
   "media-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com",
-  "connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
-  "frame-src https://accounts.google.com https://*.firebaseapp.com",
+  "script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com" + stripeScripts,
+  "connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com" + stripeConnections,
+  "frame-src https://accounts.google.com https://*.firebaseapp.com" + stripeFrames,
 ].join("; ");
 
 const nextConfig: NextConfig = {

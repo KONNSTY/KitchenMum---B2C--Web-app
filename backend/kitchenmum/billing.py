@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import os
 from datetime import datetime, timezone
 from typing import Any, Literal
@@ -33,8 +34,12 @@ PLAN_BY_PRICE_ID = {
 
 INTRO_PRICE_ID = os.getenv("STRIPE_PRICE_PLUS_INTRO", "")
 INTRO_CENTS = 149
+RENEWAL_CENTS = 799
 INTRO_DAYS = 14
-INTRO_OFFER = "paid_intro_14d"
+INTRO_OFFER = "paid_intro_14d_799"
+ACCEPTED_INTRO_OFFERS = {INTRO_OFFER, "paid_intro_14d", "paid_intro_14d_699"}
+for legacy_price in os.environ.get("STRIPE_LEGACY_PLUS_MONTHLY_PRICE_IDS", "").split():
+    PLAN_BY_PRICE_ID.setdefault(legacy_price, "plus_monthly")
 
 ACTIVE_STATUSES = {"active", "trialing"}
 PAST_DUE_STATUSES = {"past_due", "unpaid", "incomplete", "paused"}
@@ -43,7 +48,7 @@ PAST_DUE_STATUSES = {"past_due", "unpaid", "incomplete", "paused"}
 class CheckoutRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     plan: Literal["monthly"]
-    offer: Literal["paid_intro_14d"] | None = None
+    offer: Literal["paid_intro_14d", "paid_intro_14d_699", "paid_intro_14d_799"] | None = None
 
 
 def stripe_client() -> stripe.StripeClient:
@@ -143,7 +148,7 @@ def subscription_state(subscription: Any) -> dict[str, Any]:
         status = "expired"
     period_start, period_end = subscription_period(subscription)
     items = get_nested(subscription, "items", "data") or []
-    if status == "trialing" and get_nested(subscription, "metadata", "kitchenmum_offer") != INTRO_OFFER:
+    if status == "trialing" and get_nested(subscription, "metadata", "kitchenmum_offer") not in ACCEPTED_INTRO_OFFERS:
         status = "past_due"
     if status == "trialing":
         invoice = subscription.get("latest_invoice") or {}
@@ -240,7 +245,7 @@ def invoice_settings():
 
 def validate_price(price, plan):
     recurring = price.get("recurring") or {}
-    expected = ("day", 30, 499)
+    expected = ("day", 30, RENEWAL_CENTS)
     actual = (recurring.get("interval"), recurring.get("interval_count"), price.get("unit_amount"))
     if (plan != "monthly" or not price.get("active") or price.get("currency") != "eur" or actual != expected
             or price.get("tax_behavior") != "inclusive" or recurring.get("usage_type") != "licensed"):
@@ -267,6 +272,10 @@ def create_checkout(
         raise HTTPException(503, "Live-Zahlungen sind deaktiviert")
     if os.getenv("BILLING_INVOICING_READY") != "true":
         raise HTTPException(503, "Rechnungsversand ist noch nicht freigegeben")
+    publishable_key = os.getenv("STRIPE_PUBLISHABLE_KEY", "")
+    expected_prefix = "pk_live_" if STRIPE_SECRET_KEY.startswith(("sk_live_", "rk_live_")) else "pk_test_"
+    if not publishable_key.startswith(expected_prefix):
+        raise HTTPException(503, "Stripe Checkout ist noch nicht vollständig konfiguriert")
     client = stripe_client()
     try:
         price = client.v1.prices.retrieve(price_id).to_dict()
@@ -302,11 +311,12 @@ def create_checkout(
             pending = client.v1.checkout.sessions.retrieve(state["checkout_session_id"])
         except stripe.StripeError as exc:
             raise HTTPException(status_code=502, detail="Der offene Stripe-Checkout konnte nicht geprüft werden") from exc
-        if pending.status == "open" and pending.url:
+        if pending.status == "open":
             if state["checkout_plan"] != body.plan:
                 raise HTTPException(409, "Für einen anderen Tarif ist bereits ein Checkout offen")
-            if get_nested(pending.to_dict(), "metadata", "kitchenmum_offer") == INTRO_OFFER:
-                return {"url": pending.url}
+            if (pending.ui_mode == "elements" and pending.client_secret
+                    and get_nested(pending.to_dict(), "metadata", "kitchenmum_offer") == INTRO_OFFER):
+                return {"clientSecret": pending.client_secret, "publishableKey": publishable_key}
             try:
                 client.v1.checkout.sessions.expire(pending.id)
             except stripe.StripeError as exc:
@@ -320,6 +330,7 @@ def create_checkout(
             {
                 "customer": customer_id,
                 "mode": "subscription",
+                "ui_mode": "elements",
                 "allowed_payment_method_types": ["card"],
                 "adaptive_pricing": {"enabled": False},
                 "billing_address_collection": "required",
@@ -328,15 +339,7 @@ def create_checkout(
                 "line_items": [{"price": price_id, "quantity": 1}, {"price": INTRO_PRICE_ID, "quantity": 1}],
                 "locale": "de",
                 "metadata": {"kitchenmum_offer": INTRO_OFFER},
-                "custom_text": {"submit": {"message": (
-                    "KitchenMum Plus ist ein Abo. Heute zahlst du 1,49 € für 14 Tage. "
-                    "Die 14 Tage kosten insgesamt 1,49 €. Stripe zeigt den Aufschub der regulären Zahlung separat an. "
-                    "Danach werden automatisch 4,99 € alle 30 Tage fällig, sofern du nicht vor Ablauf kündigst. "
-                    "Gesamtpreise inkl. ggf. anfallender Umsatzsteuer. "
-                    "Kündigung unter https://kitchenmum.com/kuendigung."
-                )}},
-                "success_url": f"{app_url}/app/plan?checkout=success",
-                "cancel_url": f"{app_url}/app/plan?checkout=cancelled",
+                "return_url": f"{app_url}/app/plan?checkout=success",
                 "client_reference_id": user.uid,
                 "subscription_data": {
                     "invoice_settings": invoice_settings(),
@@ -344,14 +347,14 @@ def create_checkout(
                     "metadata": {"kitchenmum_user_id": user.uid, "kitchenmum_offer": INTRO_OFFER},
                 },
             },
-            {"idempotency_key": f"kitchenmum-checkout-{attempt_id}"},
+            {"idempotency_key": f"kitchenmum-checkout-elements-{INTRO_OFFER}-{attempt_id}"},
         )
     except stripe.StripeError as exc:
         raise HTTPException(status_code=502, detail="Stripe Checkout konnte nicht gestartet werden") from exc
-    if not session.url:
-        raise HTTPException(status_code=502, detail="Stripe hat keine Checkout-URL geliefert")
+    if not session.client_secret:
+        raise HTTPException(status_code=502, detail="Stripe hat keine Checkout-Sitzung geliefert")
     store_checkout_session(user, session, body.plan, attempt_id)
-    return {"url": session.url}
+    return {"clientSecret": session.client_secret, "publishableKey": publishable_key}
 
 
 @router.post("/billing/cancel")
@@ -571,10 +574,11 @@ async def stripe_webhook(
     if event.get("livemode") != STRIPE_SECRET_KEY.startswith(("sk_live_", "rk_live_")):
         raise HTTPException(400, "Stripe-Modus stimmt nicht überein")
     try:
-        subscription = subscription_from_event(stripe_client(), event)
+        subscription = await asyncio.to_thread(subscription_from_event, stripe_client(), event)
         if subscription is not None:
             event_created = to_timestamp(event["created"]) or datetime.now(tz=timezone.utc)
-            apply_subscription_event(
+            await asyncio.to_thread(
+                apply_subscription_event,
                 event["id"],
                 event["type"],
                 event_created,

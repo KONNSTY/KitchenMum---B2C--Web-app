@@ -26,14 +26,14 @@ Set `BILLING_RECONCILIATION_ENABLED=false` and recreate the worker. The webhook 
 
 The dedicated live Stripe portal configuration is `bpc_1UlkGlLvA2UOuT2pJZGVEqQS`. It supports cancellation at the end of the current billing period. The live snapshot webhook `we_1UlkJILvA2UOuT2pMgvIaFCW` points to `https://kitchenmum.com/api/stripe/webhook` and was created disabled pending its server configuration. It subscribes to checkout completion, subscription lifecycle and invoice payment events.
 
-1. Configure the restricted live key, webhook signing secret, verified live price IDs and dedicated portal configuration in the server-only API configuration. The 30-day price must have a recurring interval of `day` and a count of `30`.
+1. Configure the restricted live key, matching live publishable key (`STRIPE_PUBLISHABLE_KEY`), webhook signing secret, verified live price IDs and dedicated portal configuration in the server-only API configuration. The 30-day price must have a recurring interval of `day` and a count of `30`.
 2. Enable the Stripe event destination and verify delivery to the public HTTPS endpoint. Allow only the Firebase UID of the test account via `BILLING_CHECKOUT_ALLOWED_UIDS` before enabling the checkout flags for the pilot.
 3. Have the tester complete the real payment. Verify the signed delivery in Stripe, then check that the paid subscription and its period end appear in the app and in PostgreSQL. Schedule cancellation through the app and verify that access remains active through the current period and that renewal is disabled.
-4. Stop offering new checkouts by setting `BILLING_CHECKOUT_ENABLED=false`. Keep the webhook and portal working for subscriptions that already exist.
+4. Stop offering new checkouts by setting `BILLING_CHECKOUT_ENABLED=false` and building the frontend with `NEXT_PUBLIC_BILLING_CHECKOUT_ENABLED=false`. Keep the webhook and portal working for subscriptions that already exist.
 
 ## Plus-Einstiegsabo und KI-Kalkulation
 
-Das Einstiegsabo kostet 1,49 € brutto für 14 Tage. Danach kostet es 4,99 € brutto je 30 Tage und verlängert sich automatisch, sofern es bis zum Periodenende nicht gekündigt wird. In Stripe ist `STRIPE_PRICE_PLUS_INTRO` ein einmaliger, steuerinklusiver EUR-Preis mit 149 Cent. `STRIPE_PRICE_PLUS_MONTHLY` bleibt der steuerinklusive wiederkehrende EUR-Preis mit 499 Cent pro 30 Tage. Checkout setzt beide Positionen und verschiebt den ersten wiederkehrenden Einzug um 14 Tage. Plus wird in der Einstiegsphase erst bei bestätigter bezahlter Einstiegsrechnung freigeschaltet.
+Das Einstiegsabo kostet 1,49 € brutto für 14 Tage. Danach kostet es 7,99 € brutto je 30 Tage und verlängert sich automatisch, sofern es bis zum Periodenende nicht gekündigt wird. In Stripe ist `STRIPE_PRICE_PLUS_INTRO` ein einmaliger, steuerinklusiver EUR-Preis mit 149 Cent. `STRIPE_PRICE_PLUS_MONTHLY` bleibt der steuerinklusive wiederkehrende EUR-Preis mit 799 Cent pro 30 Tage. Checkout setzt beide Positionen und verschiebt den ersten wiederkehrenden Einzug um 14 Tage. Plus wird in der Einstiegsphase erst bei bestätigter bezahlter Einstiegsrechnung freigeschaltet. Bisherige monatliche Stripe-Preis-IDs können für bestehende Abos über `STRIPE_LEGACY_PLUS_MONTHLY_PRICE_IDS` als durch Leerzeichen getrennte Liste hinterlegt werden.
 
 | Konto | Erfolgreiche KI-Entwürfe | Zeitraum |
 | --- | ---: | --- |

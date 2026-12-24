@@ -160,13 +160,14 @@ def test_reconciliation_rejects_active_unknown_price_but_allows_cancellation():
     assert subscription_has_known_paid_price(cancelled) is True
 
 
-def test_paid_intro_is_eligible_only_after_initial_invoice_is_paid(monkeypatch):
+@pytest.mark.parametrize("offer", ["paid_intro_14d", "paid_intro_14d_699", billing.INTRO_OFFER])
+def test_paid_intro_is_eligible_only_after_initial_invoice_is_paid(monkeypatch, offer):
     from kitchenmum import billing
 
     monkeypatch.setattr(billing, "PLAN_BY_PRICE_ID", {"price_plus": "plus_monthly"})
     subscription = {
         "status": "trialing",
-        "metadata": {"kitchenmum_offer": billing.INTRO_OFFER},
+        "metadata": {"kitchenmum_offer": offer},
         "trial_start": 1_800_000_000,
         "trial_end": 1_801_209_600,
         "items": {"data": [{"price": {"id": "price_plus"}}]},
