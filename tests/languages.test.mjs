@@ -32,3 +32,18 @@ test("Literal UI messages and stored recipe categories are translated", () => {
   }
   for (const key of keys) assert.ok([...catalogs, english].every(catalog => catalog[key]), key);
 });
+
+test("Plus terms and all locales use the current checkout prices", async () => {
+  const billing = await import("../lib/billing.ts");
+  const terms = read("lib/legal/terms.ts");
+  assert.ok(/text: PLUS_TERMS_NOTICE\b/.test(terms), "terms must reuse the checkout pricing copy");
+  const normalizePrice = value => value.replace(/\s/g, "").replace(/\./g, ",");
+  const intro = normalizePrice(billing.PLUS_INTRO_PRICE);
+  const renewal = normalizePrice(billing.PLUS_RENEWAL_PRICE);
+  for (const text of [billing.PLUS_TERMS_NOTICE, ...[...catalogs, english].map(catalog => catalog[billing.PLUS_TERMS_NOTICE])]) {
+    assert.equal(typeof text, "string");
+    const prices = normalizePrice(text);
+    assert.deepEqual(prices.match(/\d+,\d{2}€/g), [intro, renewal]);
+  }
+  assert.ok(normalizePrice(billing.PLUS_RENEWAL_NOTICE).includes(renewal));
+});

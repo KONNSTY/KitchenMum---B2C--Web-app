@@ -1,4 +1,4 @@
-import { FREE_CREDIT_NOTICE, IMPORT_RULES, PLUS_CREDIT_NOTICE } from "@/lib/billing";
+import { FREE_CREDIT_NOTICE, IMPORT_RULES, PLUS_CREDIT_NOTICE, PLUS_TERMS_NOTICE } from "@/lib/billing";
 import type { LegalSection } from "@/lib/legal/content-types";
 
 const pilotAi = process.env.NEXT_PUBLIC_KITCHENMUM_CLOSED_PILOT === "true"
@@ -69,7 +69,7 @@ export const termsSections: LegalSection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Ein kostenloses und ein kostenpflichtiges Angebot werden erst verbindlich, wenn Leistungen, Gesamtpreis einschließlich Umsatzsteuer, Abrechnungszeitraum, Laufzeit, Verlängerung, Zahlungsart und Kündigungsbedingungen vor der Bestellung klar angezeigt werden. Das geplante Plus-Einstiegsabo kostet 1,49 € für die ersten 14 Tage. Anschließend verlängert es sich automatisch für 4,99 € je 30 Tage, sofern du es nicht vor Ablauf kündigst. Die Preise enthalten gegebenenfalls anfallende Umsatzsteuer.",
+        text: PLUS_TERMS_NOTICE,
       },
       {
         type: "paragraph",
