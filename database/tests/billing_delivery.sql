@@ -8,6 +8,8 @@ SELECT app.queue_paid_invoice('cus_demo','in_a','https://invoice.stripe.com/test
 SELECT app.queue_paid_invoice('cus_demo','in_a','https://invoice.stripe.com/test','A');
 SELECT app.apply_stripe_subscription_event('evt_b','customer.subscription.updated',now(),'cus_demo','sub_a',
 'price','prod','plus_monthly','active',now(),now()+interval '30 days',true);
+SELECT app.apply_stripe_subscription_event('evt_b','customer.subscription.updated',now(),'cus_demo','sub_a',
+'price','prod','plus_monthly','active',now(),now()+interval '30 days',true);
 RESET ROLE;
 DO $$
 BEGIN
@@ -15,6 +17,9 @@ BEGIN
  OR NOT EXISTS (SELECT 1 FROM app.subscription_sync WHERE user_id='uid'
  AND snapshot->>'status'='active' AND snapshot->>'cancelAtPeriodEnd'='true')
  THEN RAISE EXCEPTION 'Incorrect invoice or mirror state'; END IF;
+ IF (SELECT array_agg(title ORDER BY title COLLATE "C") FROM app.notifications WHERE user_id='uid')
+    IS DISTINCT FROM ARRAY['KitchenMum Plus ist aktiv','Kündigung bestätigt']
+ THEN RAISE EXCEPTION 'Incorrect billing notifications or duplicate delivery'; END IF;
 END $$;
 SET LOCAL ROLE kitchenmum_billing_worker;
 SELECT * FROM app.subscription_sync FOR UPDATE SKIP LOCKED;

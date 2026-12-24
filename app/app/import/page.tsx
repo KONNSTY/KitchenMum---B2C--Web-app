@@ -31,7 +31,8 @@ export default function ImportPage() {
   const { user } = useAuth();
   const { addRecipe } = useRecipes();
   const [text, setText] = useState("");
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
+  const photoPreview = photo?.preview;
   const offerAi = !closedPilot || pilotAi;
   const [draft, setDraft] = useState<RecipeDraft | null>(null);
   const [error, setError] = useState("");
@@ -67,6 +68,9 @@ export default function ImportPage() {
     };
   }, [user, offerAi, loading, draft]);
   useEffect(() => () => pending?.abort(), [language, pending]);
+  useEffect(() => {
+    if (photoPreview) return () => URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
   const isLink = linkOnly.test(text.trim());
   const canImportLink = offerAi && !loading && balance?.available !== 0;
 
@@ -90,6 +94,7 @@ export default function ImportPage() {
     }
     setError("");
     if (!useAi) {
+      setPhoto(null);
       setDraft(recipeDraftFromText(input, undefined, t));
       return;
     }
@@ -107,7 +112,7 @@ export default function ImportPage() {
         },
       );
       if (!controller.signal.aborted) {
-        if (image) setPhoto(null);
+        if (!image) setPhoto(null);
         setDraft(result);
       }
     } catch (reason) {
@@ -156,7 +161,10 @@ export default function ImportPage() {
               {t("Prüfe den Entwurf und ergänze fehlende Angaben, bevor du ihn speicherst.")}
             </p>
           </div>
-          <button className="btn-quiet" onClick={() => setDraft(null)}>
+          <button className="btn-quiet" onClick={() => {
+            setPhoto(null);
+            setDraft(null);
+          }}>
             <ArrowLeft size={16} /> {t("Zurück zum Import")}
           </button>
         </div>
@@ -164,6 +172,19 @@ export default function ImportPage() {
           <ul className="alert-demo mb-3">
             {draft.warnings.map((warning, index) => <li key={index}>{warning}</li>)}
           </ul>
+        )}
+        {photo && (
+          <details className="mb-3">
+            <summary>{photo.file.name}</summary>
+            <Image
+              unoptimized
+              src={photo.preview}
+              alt={photo.file.name}
+              width={720}
+              height={720}
+              style={{ width: "auto", height: "auto", maxWidth: "100%" }}
+            />
+          </details>
         )}
         <RecipeEditor initial={draft} onSave={save} />
       </div>
@@ -196,7 +217,7 @@ export default function ImportPage() {
             </div>
           </div>
           <div className="field">
-            <label htmlFor="reel-text">{t(offerAi ? "Rezepttext oder Link" : "Rezepttext")}</label>
+            <label htmlFor="reel-text">{t(offerAi ? "Instagram- oder TikTok-Link oder Rezepttext" : "Rezepttext")}</label>
             <textarea
               id="reel-text"
               className="import-textarea"
@@ -277,13 +298,13 @@ export default function ImportPage() {
                     return;
                   }
                   setError("");
-                  setPhoto(file);
+                  setPhoto(file ? { file, preview: URL.createObjectURL(file) } : null);
                 }}
               />
               <p className="form-hint" id="recipe-photo-hint">
-                {t("JPEG, PNG oder WebP bis 4 MiB. OpenRouter und Google AI Studio prüfen das Foto und erstellen den Entwurf. Lade nur Fotos ohne erkennbare Personen oder persönliche Angaben hoch.")}
+                {t("JPEG, PNG oder WebP bis 4 MiB. Microsoft Azure AI Foundry prüft das Foto und erstellt den Entwurf. Lade nur Fotos ohne erkennbare Personen oder persönliche Angaben hoch.")}
               </p>
-              <button type="button" className="btn-secondary" disabled={!photo} onClick={() => photo && void generate(true, photo)}>
+              <button type="button" className="btn-secondary" disabled={!photo} onClick={() => photo && void generate(true, photo.file)}>
                 <Camera size={16} /> {t("Foto prüfen und importieren")}
               </button>
             </fieldset>

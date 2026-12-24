@@ -45,7 +45,12 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     return NextResponse.json({ detail: "Nicht gefunden" }, { status: 404 });
   }
   const apiPath = path.slice(1).join("/");
-  if (!allowedRoutes.some((pattern) => pattern.test(apiPath)) && !/^pilot\/(session|code|verify)$/.test(apiPath)) {
+  const webhook = apiPath === "webhooks/notifications";
+  const notificationMethod = webhook ? "POST" : apiPath === "notifications" ? "GET" : null;
+  if (notificationMethod && request.method !== notificationMethod) {
+    return NextResponse.json({ detail: "Methode nicht erlaubt" }, { status: 405, headers: { Allow: notificationMethod } });
+  }
+  if (!notificationMethod && !allowedRoutes.some((pattern) => pattern.test(apiPath)) && !/^pilot\/(session|code|verify)$/.test(apiPath)) {
     return NextResponse.json({ detail: "Nicht gefunden" }, { status: 404 });
   }
   const authorization = request.headers.get("authorization");
@@ -56,6 +61,9 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   if (!baseUrl) return NextResponse.json({ detail: "API ist nicht konfiguriert" }, { status: 503 });
   const photo = apiPath === "ai/recipes/photo";
   const contentType = request.headers.get("content-type");
+  if (webhook && contentType?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return NextResponse.json({ detail: "JSON erforderlich" }, { status: 415 });
+  }
   if (photo && request.method !== "POST") {
     return NextResponse.json({ detail: "Methode nicht erlaubt" }, { status: 405, headers: { Allow: "POST" } });
   }
@@ -73,7 +81,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     : 15_000;
   if (photo) pendingPhotoUploads++;
   try {
-    const body = request.method === "GET" ? undefined : await readBody(request, photo ? 4 * 1024 * 1024 : 1_000_000);
+    const body = request.method === "GET" ? undefined : await readBody(request, webhook ? 32 * 1024 : photo ? 4 * 1024 * 1024 : 1_000_000);
     if (body instanceof NextResponse) return body;
     const url = new URL(`${baseUrl.replace(/\/$/, "")}/api/v1/${apiPath}`);
     const language = request.nextUrl.searchParams.get("language");
@@ -82,7 +90,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       method: request.method,
       headers: {
         Authorization: authorization,
-        ...(pilotSession && /^[A-Za-z0-9_-]{43}$/.test(pilotSession)
+        ...(!webhook && pilotSession && /^[A-Za-z0-9_-]{43}$/.test(pilotSession)
           ? { Cookie: `${pilotCookie}=${pilotSession}` }
           : {}),
         ...(contentType ? { "Content-Type": contentType } : {}),

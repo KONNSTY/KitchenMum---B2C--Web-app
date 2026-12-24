@@ -176,7 +176,7 @@ export default function RecipeDetailPage() {
         <div className="source-line">
           {t("Quelle:")}{" "}
           <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">
-            {t("Instagram-Beitrag ↗")}
+            {t("Quelle öffnen ↗")}
           </a>
         </div>
       )}

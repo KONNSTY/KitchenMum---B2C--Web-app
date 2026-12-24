@@ -1101,7 +1101,7 @@ img {
   .panel {
     padding: 17px;
   }
-  .top-actions .icon-button:nth-child(1) {
+  .top-actions > .icon-button:nth-child(1) {
     display: none;
   }
 }
@@ -2431,7 +2431,7 @@ img {
   .landing-actions { gap: 4px; }
   .landing-actions .btn-primary { white-space: normal; text-align: center; }
   .top-actions { gap: 6px; }
-  .top-actions .icon-button { display: none; }
+  .top-actions > .icon-button { display: none; }
   .mobile-nav a { min-width: 0; overflow-wrap: anywhere; text-align: center; }
 }
 
@@ -2501,4 +2501,53 @@ img {
 @media (max-width: 520px) {
   .cook-assistant-controls:has(.cook-assistant-send) { flex-wrap: wrap; }
   .cook-assistant-controls:has(.cook-assistant-send) input { flex-basis: 65%; }
+}
+
+.notification-bell {
+  position: relative;
+}
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(480px, calc(100dvh - 155px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 12px 30px rgba(61, 40, 26, 0.14);
+}
+.notification-panel h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+}
+.notification-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notification-panel li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.notification-panel h3,
+.notification-panel p {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+}
+.notification-panel li p {
+  white-space: pre-wrap;
+}
+.notification-panel time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .notification-bell { position: static; }
+  .notification-panel { top: calc(100% + 6px); right: 16px; }
 }
