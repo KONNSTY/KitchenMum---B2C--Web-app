@@ -129,6 +129,9 @@ def test_sandbox_checkout_and_live_guard(monkeypatch):
     monkeypatch.setenv("BILLING_INVOICING_READY", "true")
     monkeypatch.delenv("BILLING_LIVE_ENABLED", raising=False)
     monkeypatch.setattr(billing, "stripe_client", lambda: api)
+    api.v1.customers.retrieve.return_value.to_dict.return_value = {
+        "id": "cus_test", "metadata": {"kitchenmum_user_id": "owner"},
+    }
     monkeypatch.setattr(billing, "store_checkout_session", MagicMock())
     monkeypatch.setattr(billing, "billing_state", lambda _: dict(
         status="free", external_customer_id="cus_test", checkout_session_id=None, checkout_attempt_id="demo"))
@@ -145,6 +148,7 @@ def test_sandbox_checkout_and_live_guard(monkeypatch):
     api.v1.prices.retrieve.assert_not_called()
     monkeypatch.setenv("STRIPE_PUBLISHABLE_KEY", "pk_test_dummy")
     api.v1.checkout.sessions.create.return_value.client_secret = "cs_test_new_secret"
+    api.v1.checkout.sessions.create.return_value.to_dict.return_value = {"customer": "cus_test", "client_reference_id": "owner"}
     recurring_price = dict(
         active=True, currency="eur", unit_amount=799, tax_behavior="inclusive",
         recurring=dict(interval="day", interval_count=30, usage_type="licensed"))
@@ -175,12 +179,32 @@ def test_sandbox_checkout_and_live_guard(monkeypatch):
     api.v1.prices.retrieve.return_value.to_dict.side_effect = [recurring_price, intro_price]
     pending = stripe.checkout.Session.construct_from({
         "id": "cs_test_reuse", "status": "open", "ui_mode": "elements", "client_secret": "cs_test_reuse_secret",
+        "customer": "cus_test", "client_reference_id": "owner",
         "metadata": {"kitchenmum_offer": billing.INTRO_OFFER},
     }, None)
     api.v1.checkout.sessions.retrieve.return_value = pending
     assert billing.create_checkout(request, user) == {
         "clientSecret": "cs_test_reuse_secret", "publishableKey": "pk_test_dummy",
     }
+    api.v1.checkout.sessions.expire.assert_not_called()
+    api.v1.checkout.sessions.create.assert_called_once()
+
+    # A stale checkout pointer must not reveal another user's client secret or expire it.
+    rotate = MagicMock()
+    monkeypatch.setattr(billing, "rotate_checkout_attempt", rotate)
+    for customer, reference in [("cus_other", "owner"), ("cus_test", "other"), ("cus_test", None)]:
+        api.v1.prices.retrieve.return_value.to_dict.side_effect = [recurring_price, intro_price]
+        api.v1.checkout.sessions.retrieve.return_value = stripe.checkout.Session.construct_from({
+            "id": "cs_test_reuse", "status": "open", "ui_mode": "elements",
+            "client_secret": "cs_test_foreign_secret", "customer": customer,
+            "client_reference_id": reference,
+            "metadata": {"kitchenmum_offer": billing.INTRO_OFFER},
+        }, None)
+        with pytest.raises(HTTPException) as exc:
+            billing.create_checkout(request, user)
+        assert exc.value.status_code == 409
+        assert "cs_test_foreign_secret" not in exc.value.detail
+    rotate.assert_not_called()
     api.v1.checkout.sessions.expire.assert_not_called()
     api.v1.checkout.sessions.create.assert_called_once()
 
@@ -215,3 +239,127 @@ def test_invoice_redirect_is_limited_to_one_stripe_download(monkeypatch):
     with pytest.raises(httpx.HTTPStatusError):
         mail_worker.download_invoice(invoice)
     assert fetch.call_count == 2
+
+
+@pytest.mark.parametrize("checkout", [
+    {"customer": "cus_other", "client_reference_id": "owner"},
+    {"customer": "cus_test", "client_reference_id": "other"},
+    {"customer": "cus_test"},
+    {"client_reference_id": "owner"},
+    {},
+])
+def test_reject_foreign_or_unbound_checkout(checkout):
+    with pytest.raises(HTTPException) as exc:
+        billing.verify_checkout_owner(checkout, "cus_test", "owner")
+    assert exc.value.status_code == 409
+
+
+def test_accept_checkout_bound_to_customer_and_user():
+    billing.verify_checkout_owner({"customer": "cus_test", "client_reference_id": "owner"},
+                                  "cus_test", "owner")
+
+
+def test_delete_account_refuses_foreign_checkout_without_side_effects(monkeypatch):
+    api, conn = MagicMock(), MagicMock()
+    monkeypatch.setattr(billing, "stripe_client", lambda: api)
+    api.v1.customers.retrieve.return_value.to_dict.return_value = {
+        "id": "cus_test", "metadata": {"kitchenmum_user_id": "owner"},
+    }
+    conn.execute.return_value.fetchone.return_value = {
+        "external_customer_id": "cus_test", "checkout_session_id": "cs_test",
+    }
+    checkout = stripe.checkout.Session.construct_from({
+        "id": "cs_test", "status": "open", "customer": "cus_other",
+        "client_reference_id": "owner",
+    }, None)
+    api.v1.checkout.sessions.retrieve.return_value = checkout
+    with pytest.raises(HTTPException) as exc:
+        billing.remove_inactive_stripe_customer(conn, SimpleNamespace(uid="owner"))
+    assert exc.value.status_code == 409
+    api.v1.checkout.sessions.expire.assert_not_called()
+    api.v1.subscriptions.list.assert_not_called()
+    api.v1.customers.delete.assert_not_called()
+
+
+@pytest.mark.parametrize("has_more,status,can_delete", [
+    (True, "canceled", False),
+    (None, "canceled", False),
+    (False, "active", False),
+    (False, "canceled", True),
+    (False, "incomplete_expired", True),
+])
+def test_delete_requires_complete_inactive_subscription_list(monkeypatch, has_more, status, can_delete):
+    api, conn = MagicMock(), MagicMock()
+    monkeypatch.setattr(billing, "stripe_client", lambda: api)
+    api.v1.customers.retrieve.return_value.to_dict.return_value = {
+        "id": "cus_test", "metadata": {"kitchenmum_user_id": "owner"},
+    }
+    conn.execute.return_value.fetchone.return_value = {
+        "external_customer_id": "cus_test", "checkout_session_id": "cs_test",
+    }
+    api.v1.checkout.sessions.retrieve.return_value = stripe.checkout.Session.construct_from({
+        "id": "cs_test", "status": "open", "customer": "cus_test",
+        "client_reference_id": "owner",
+    }, None)
+    api.v1.subscriptions.list.return_value = SimpleNamespace(
+        has_more=has_more, data=[SimpleNamespace(status=status)],
+    )
+    user = SimpleNamespace(uid="owner")
+    if can_delete:
+        billing.remove_inactive_stripe_customer(conn, user)
+        api.v1.checkout.sessions.expire.assert_called_once_with("cs_test")
+        api.v1.customers.delete.assert_called_once_with("cus_test")
+    else:
+        with pytest.raises(HTTPException) as exc:
+            billing.remove_inactive_stripe_customer(conn, user)
+        assert exc.value.status_code == 409
+        api.v1.checkout.sessions.expire.assert_not_called()
+        api.v1.customers.delete.assert_not_called()
+
+
+def test_checkout_completion_race_blocks_customer_delete(monkeypatch):
+    api, conn = MagicMock(), MagicMock()
+    monkeypatch.setattr(billing, "stripe_client", lambda: api)
+    api.v1.customers.retrieve.return_value.to_dict.return_value = {
+        "id": "cus_test", "metadata": {"kitchenmum_user_id": "owner"},
+    }
+    conn.execute.return_value.fetchone.return_value = {
+        "external_customer_id": "cus_test", "checkout_session_id": "cs_test",
+    }
+    api.v1.checkout.sessions.retrieve.return_value = stripe.checkout.Session.construct_from({
+        "id": "cs_test", "status": "open", "customer": "cus_test",
+        "client_reference_id": "owner",
+    }, None)
+    api.v1.subscriptions.list.return_value = SimpleNamespace(has_more=False, data=[])
+    api.v1.checkout.sessions.expire.side_effect = stripe.InvalidRequestError("Already complete", None)
+    with pytest.raises(HTTPException) as exc:
+        billing.remove_inactive_stripe_customer(conn, SimpleNamespace(uid="owner"))
+    assert exc.value.status_code == 502
+    api.v1.customers.delete.assert_not_called()
+
+
+@pytest.mark.parametrize("customer", [
+    {"id": "cus_other", "metadata": {"kitchenmum_user_id": "owner"}},
+    {"id": "cus_test", "metadata": {"kitchenmum_user_id": "other"}},
+    {"id": "cus_test", "metadata": {}},
+    {"id": "cus_test", "deleted": True, "metadata": {"kitchenmum_user_id": "owner"}},
+])
+def test_reject_mismatched_or_unverified_customer_owner(monkeypatch, customer):
+    api, conn = MagicMock(), MagicMock()
+    monkeypatch.setattr(billing, "stripe_client", lambda: api)
+    monkeypatch.setattr(billing, "STRIPE_PORTAL_CONFIGURATION_ID", "fixture")
+    conn.execute.return_value.fetchone.return_value = {
+        "external_customer_id": "cus_test", "checkout_session_id": None,
+    }
+    api.v1.customers.retrieve.return_value.to_dict.return_value = customer
+    user = SimpleNamespace(uid="owner")
+    for action in (billing.remove_inactive_stripe_customer,):
+        with pytest.raises(HTTPException) as exc:
+            action(conn, user)
+        assert exc.value.status_code == 409
+    with pytest.raises(HTTPException) as exc:
+        billing.create_portal(user, conn)
+    assert exc.value.status_code == 409
+    api.v1.subscriptions.list.assert_not_called()
+    api.v1.customers.delete.assert_not_called()
+    api.v1.billing_portal.sessions.create.assert_not_called()
