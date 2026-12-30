@@ -252,6 +252,26 @@ def validate_price(price, plan):
         raise HTTPException(503, "Stripe-Preis stimmt nicht mit dem Angebot überein")
 
 
+def verify_customer_owner(customer: Any, customer_id: str, user_id: str) -> None:
+    """Validate the authoritative Stripe customer before exposing or mutating it."""
+    if (
+        not isinstance(customer_id, str) or not customer_id
+        or customer.get("id") != customer_id or customer.get("deleted")
+        or get_nested(customer, "metadata", "kitchenmum_user_id") != user_id
+    ):
+        raise HTTPException(409, "Die Stripe-Kundenzuordnung konnte nicht sicher geprüft werden")
+
+
+def verify_checkout_owner(session: Any, customer_id: str, user_id: str) -> None:
+    """A stale or inconsistent local checkout pointer must never expose another checkout."""
+    if (
+        not isinstance(customer_id, str) or not customer_id
+        or session.get("customer") != customer_id
+        or session.get("client_reference_id") != user_id
+    ):
+        raise HTTPException(409, "Die Stripe-Checkout-Zuordnung konnte nicht sicher geprüft werden")
+
+
 @router.post("/billing/checkout")
 def create_checkout(
     body: CheckoutRequest,
@@ -304,13 +324,21 @@ def create_checkout(
         except stripe.StripeError as exc:
             raise HTTPException(status_code=502, detail="Stripe Customer konnte nicht angelegt werden") from exc
         customer_id = customer.id
+        verify_customer_owner(customer.to_dict(), customer_id, user.uid)
         store_customer(user, customer_id)
+    else:
+        try:
+            customer = client.v1.customers.retrieve(customer_id)
+        except stripe.StripeError as exc:
+            raise HTTPException(502, "Die Stripe-Kundenzuordnung konnte nicht geprüft werden") from exc
+        verify_customer_owner(customer.to_dict(), customer_id, user.uid)
     attempt_id = state["checkout_attempt_id"]
     if state["checkout_session_id"]:
         try:
             pending = client.v1.checkout.sessions.retrieve(state["checkout_session_id"])
         except stripe.StripeError as exc:
             raise HTTPException(status_code=502, detail="Der offene Stripe-Checkout konnte nicht geprüft werden") from exc
+        verify_checkout_owner(pending.to_dict(), customer_id, user.uid)
         if pending.status == "open":
             if state["checkout_plan"] != body.plan:
                 raise HTTPException(409, "Für einen anderen Tarif ist bereits ein Checkout offen")
@@ -351,6 +379,7 @@ def create_checkout(
         )
     except stripe.StripeError as exc:
         raise HTTPException(status_code=502, detail="Stripe Checkout konnte nicht gestartet werden") from exc
+    verify_checkout_owner(session.to_dict(), customer_id, user.uid)
     if not session.client_secret:
         raise HTTPException(status_code=502, detail="Stripe hat keine Checkout-Sitzung geliefert")
     store_checkout_session(user, session, body.plan, attempt_id)
@@ -413,7 +442,10 @@ def create_portal(
     if not STRIPE_PORTAL_CONFIGURATION_ID:
         raise HTTPException(status_code=503, detail="Das KitchenMum-Kundenportal ist noch nicht konfiguriert")
     try:
-        session = stripe_client().v1.billing_portal.sessions.create(
+        client = stripe_client()
+        customer = client.v1.customers.retrieve(row["external_customer_id"])
+        verify_customer_owner(customer.to_dict(), row["external_customer_id"], user.uid)
+        session = client.v1.billing_portal.sessions.create(
             {
                 "customer": row["external_customer_id"],
                 "configuration": STRIPE_PORTAL_CONFIGURATION_ID,
@@ -435,18 +467,28 @@ def remove_inactive_stripe_customer(connection: Connection, user: Principal) -> 
         return
     client = stripe_client()
     try:
+        customer = client.v1.customers.retrieve(row["external_customer_id"])
+        verify_customer_owner(customer.to_dict(), row["external_customer_id"], user.uid)
+        checkout = None
         if row["checkout_session_id"]:
             checkout = client.v1.checkout.sessions.retrieve(row["checkout_session_id"])
-            if checkout.status == "open":
-                client.v1.checkout.sessions.expire(checkout.id)
+            verify_checkout_owner(checkout.to_dict(), row["external_customer_id"], user.uid)
         subscriptions = client.v1.subscriptions.list(
             {"customer": row["external_customer_id"], "status": "all", "limit": 100}
         )
+        # Stripe lists are paginated. A first page cannot prove that there is no
+        # active subscription elsewhere. Fail closed if reconciliation is incomplete.
+        if subscriptions.has_more is not False:
+            raise HTTPException(409, "Die vollständige Stripe-Abo-Historie konnte nicht geprüft werden")
         if any(item.status not in {"canceled", "incomplete_expired"} for item in subscriptions.data):
             raise HTTPException(
                 status_code=409,
                 detail="Bitte kündige dein Stripe-Abo und warte bis zum Laufzeitende, bevor du App-Daten löschst",
             )
+        # Do not modify checkout until all read-only deletion guards pass.
+        # If payment completed while checking, expiry fails and deletion stops.
+        if checkout is not None and checkout.status == "open":
+            client.v1.checkout.sessions.expire(checkout.id)
         client.v1.customers.delete(row["external_customer_id"])
     except HTTPException:
         raise
